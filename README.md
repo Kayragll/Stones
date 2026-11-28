@@ -5,7 +5,9 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 ![Taş canlılar](screenshot.png)
 
 ## Kurulum
-`build/libs/stoneplague-0.1.0.jar` dosyasını NeoForge 21.1.x kurulu Minecraft 1.21.1'in `mods` klasörüne at.
+1. **[stoneplague-0.1.0.jar](download/stoneplague-0.1.0.jar)** dosyasını indir (sayfada sağ üstteki indirme düğmesi).
+2. Minecraft 1.21.1 için NeoForge 21.1.x kur.
+3. Jar'ı `.minecraft/mods` klasörüne at.
 
 ## Mekanikler
 - Herhangi bir canlı taşlaşabilir (vanilla + diğer modlar).
