@@ -22,6 +22,6 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(StonePlague.STONE_STATUE.get(), StoneStatueRenderer::new);
         event.registerEntityRenderer(StonePlague.GLOOM_STATUE.get(), GloomRenderer::new);
-        event.registerEntityRenderer(StonePlague.COLOSSUS.get(), ColossusRenderer::new);
+        event.registerEntityRenderer(StonePlague.PETRIFIED_GOLEM.get(), PetrifiedGolemRenderer::new);
     }
 }

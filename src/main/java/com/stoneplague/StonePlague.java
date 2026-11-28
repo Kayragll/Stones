@@ -100,15 +100,15 @@ public class StonePlague {
                     .sized(0.6F, 2.9F).eyeHeight(2.55F).clientTrackingRange(10)
                     .build(MODID + ":gloom_statue"));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<com.stoneplague.entity.StoneColossus>> COLOSSUS =
-            ENTITIES.register("colossus", () -> EntityType.Builder.of(com.stoneplague.entity.StoneColossus::new, MobCategory.MISC)
-                    .sized(1.4F, 4.3F).eyeHeight(3.9F).clientTrackingRange(12)
-                    .build(MODID + ":colossus"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stoneplague.entity.PetrifiedGolem>> PETRIFIED_GOLEM =
+            ENTITIES.register("petrified_golem", () -> EntityType.Builder.of(com.stoneplague.entity.PetrifiedGolem::new, MobCategory.MISC)
+                    .sized(1.4F, 2.7F).eyeHeight(2.3F).clientTrackingRange(12)
+                    .build(MODID + ":petrified_golem"));
 
     public static final DeferredItem<Item> GLOOM_STATUE_SPAWN_EGG = ITEMS.register("gloom_statue_spawn_egg",
             () -> new DeferredSpawnEggItem(GLOOM_STATUE, 0x3A3A3E, 0x6E6A58, new Item.Properties()));
-    public static final DeferredItem<Item> COLOSSUS_SPAWN_EGG = ITEMS.register("colossus_spawn_egg",
-            () -> new DeferredSpawnEggItem(COLOSSUS, 0x8A8A8A, 0x3E3E3E, new Item.Properties()));
+    public static final DeferredItem<Item> PETRIFIED_GOLEM_SPAWN_EGG = ITEMS.register("petrified_golem_spawn_egg",
+            () -> new DeferredSpawnEggItem(PETRIFIED_GOLEM, 0x8A8A8A, 0x3E3E3E, new Item.Properties()));
 
     public static final DeferredItem<Item> STONE_STATUE_SPAWN_EGG = ITEMS.register("stone_statue_spawn_egg",
             () -> new DeferredSpawnEggItem(STONE_STATUE, 0x7F7F7F, 0x4A4A4A, new Item.Properties()));
@@ -140,12 +140,12 @@ public class StonePlague {
     private void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(STONE_STATUE.get(), StoneStatue.createAttributes().build());
         event.put(GLOOM_STATUE.get(), com.stoneplague.entity.GloomStatue.createGloomAttributes().build());
-        event.put(COLOSSUS.get(), com.stoneplague.entity.StoneColossus.createColossusAttributes().build());
+        event.put(PETRIFIED_GOLEM.get(), com.stoneplague.entity.PetrifiedGolem.createGolemAttributes().build());
     }
 
     private void spawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
         // Taş heykel Taşlaşmış Topraklar'da her ışıkta, zeminde doğabilir.
-        for (var type : java.util.List.of(STONE_STATUE.get(), GLOOM_STATUE.get(), COLOSSUS.get())) {
+        for (var type : java.util.List.of(STONE_STATUE.get(), GLOOM_STATUE.get(), PETRIFIED_GOLEM.get())) {
             event.register(type, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     net.minecraft.world.entity.Mob::checkMobSpawnRules,
@@ -163,7 +163,7 @@ public class StonePlague {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(STONE_STATUE_SPAWN_EGG);
             event.accept(GLOOM_STATUE_SPAWN_EGG);
-            event.accept(COLOSSUS_SPAWN_EGG);
+            event.accept(PETRIFIED_GOLEM_SPAWN_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(STONE_HEART_ITEM);

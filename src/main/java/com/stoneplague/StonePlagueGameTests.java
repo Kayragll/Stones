@@ -330,15 +330,15 @@ public class StonePlagueGameTests {
         });
     }
 
-    /** Dev Heykel, ulaşamadığı hedefe duvarı kırarak gider. */
+    /** Taşlaşmış Golem, ulaşamadığı hedefe duvarı kırarak gider. */
     @GameTest(template = "hall", timeoutTicks = 600)
-    public static void colossusBreaksWall(GameTestHelper h) {
+    public static void golemBreaksWall(GameTestHelper h) {
         var cobble = net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
         for (int z = 0; z <= 6; z++) for (int y = 2; y <= 8; y++) h.setBlock(12, y, z, cobble);
-        h.spawn(StonePlague.COLOSSUS.get(), 3, 2, 3);
+        h.spawn(StonePlague.PETRIFIED_GOLEM.get(), 3, 2, 3);
         Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 24, 2, 3);
         h.succeedWhen(() -> {
-            h.assertTrue(Petrification.isPetrified(cow), "Dev Heykel duvarı aşıp ineğe ulaşamadı");
+            h.assertTrue(Petrification.isPetrified(cow), "Taşlaşmış Golem duvarı aşıp ineğe ulaşamadı");
             int broken = 0;
             for (int z = 0; z <= 6; z++) for (int y = 2; y <= 8; y++) {
                 if (!h.getBlockState(new net.minecraft.core.BlockPos(12, y, z)).is(net.minecraft.world.level.block.Blocks.COBBLESTONE)) broken++;
@@ -444,9 +444,9 @@ public class StonePlagueGameTests {
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
         boolean heartMode = "heart".equals(System.getenv("STONEPLAGUE_SHOWCASE"));
         EntityType<?>[] types = heartMode
-                ? new EntityType<?>[]{StonePlague.GLOOM_STATUE.get(), EntityType.ZOMBIE, StonePlague.COLOSSUS.get(), EntityType.COW, StonePlague.GLOOM_STATUE.get()}
-                : new EntityType<?>[]{EntityType.ZOMBIE, EntityType.COW, EntityType.CREEPER, EntityType.VILLAGER,
-                StonePlague.STONE_STATUE.get(), EntityType.PIG, EntityType.SPIDER, EntityType.SHEEP, EntityType.SKELETON};
+                ? new EntityType<?>[]{StonePlague.GLOOM_STATUE.get(), EntityType.ZOMBIE, StonePlague.PETRIFIED_GOLEM.get(), EntityType.COW, StonePlague.GLOOM_STATUE.get()}
+                : new EntityType<?>[]{StonePlague.GLOOM_STATUE.get(), EntityType.ZOMBIE, EntityType.COW, EntityType.VILLAGER,
+                StonePlague.PETRIFIED_GOLEM.get(), StonePlague.STONE_STATUE.get(), EntityType.SPIDER, EntityType.SHEEP, StonePlague.GLOOM_STATUE.get()};
         for (int i = 0; i < types.length; i++) {
             net.minecraft.world.entity.Entity e = types[i].create(level);
             if (!(e instanceof net.minecraft.world.entity.Mob mob)) continue;

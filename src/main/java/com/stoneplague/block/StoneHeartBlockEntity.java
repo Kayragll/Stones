@@ -137,7 +137,7 @@ public class StoneHeartBlockEntity extends BlockEntity {
         if (near >= 2) return;
         float r = rng.nextFloat();
         EntityType<? extends StoneStatue> type = r < 0.55F ? StonePlague.STONE_STATUE.get()
-                : r < 0.85F ? StonePlague.GLOOM_STATUE.get() : StonePlague.COLOSSUS.get();
+                : r < 0.85F ? StonePlague.GLOOM_STATUE.get() : StonePlague.PETRIFIED_GOLEM.get();
         for (int i = 0; i < 16; i++) {
             BlockPos p = heart.offset(rng.nextInt(11) - 5, rng.nextInt(9) - 6, rng.nextInt(11) - 5);
             if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) continue;

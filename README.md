@@ -28,13 +28,13 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 
 ## Taş yaratıklar
 
-![Karartan, Dev Heykel ve Taş Kalbi](creatures_heart.png)
+![Karartan, Taşlaşmış Golem ve Taş Kalbi](creatures_heart.png)
 
 | Yaratık | Ne yapar |
 |---|---|
 | **Taş Heykel** | Taşa dönen oyuncunun heykeli; kolları uzanmış, avlanır. |
 | **Karartan** | Uzun, koyu taş figür. Yakınındaki meşale/fener/mumlar titrer; kimse bakmazken yürümeden 12 blok uzaktaki ışıkları söndürür (söndüreceği ışık önce 1.5 sn şiddetle titrer — bakarsan vazgeçer). |
-| **Dev Heykel** | ~4.5 blok boyunda, yavaş, 120 can. Yol bulamazsa dümdüz yürür ve önündeki blokları kırar (obsidyen/ana kaya hariç, `mobGriefing`'e uyar). |
+| **Taşlaşmış Golem** | Taşa dönmüş demir golem. Yavaş, 100 can. Yol bulamazsa dümdüz yürür ve önündeki blokları kırar (obsidyen/ana kaya hariç, `mobGriefing`'e uyar). |
 
 Hepsi bakılınca donar, sadece kazmayla kırılır. Taşlaşmış Topraklar'da ve Taş Kalbi odasında doğarlar; doğurma yumurtaları yaratıcı menüde.
 

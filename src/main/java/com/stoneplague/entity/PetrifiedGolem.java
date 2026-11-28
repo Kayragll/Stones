@@ -15,19 +15,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Dev Heykel: ~4.5 blok boyunda, yavaş, çok dayanıklı; önündeki blokları kırarak ilerler. */
-public class StoneColossus extends StoneStatue {
+/** Taşlaşmış Golem: taşa dönmüş demir golem. Yavaş, çok dayanıklı; yol bulamazsa önündeki blokları kırarak ilerler. */
+public class PetrifiedGolem extends StoneStatue {
     /** Bu sertliğin üstündeki blokları kıramaz (obsidyen 50, ana kaya -1). */
     public static final float MAX_HARDNESS = 20.0F;
 
-    public StoneColossus(EntityType<? extends StoneColossus> type, Level level) {
+    public PetrifiedGolem(EntityType<? extends PetrifiedGolem> type, Level level) {
         super(type, level);
     }
 
-    public static AttributeSupplier.Builder createColossusAttributes() {
+    public static AttributeSupplier.Builder createGolemAttributes() {
         return StoneStatue.createAttributes()
-                .add(Attributes.MAX_HEALTH, 120.0)
-                .add(Attributes.STEP_HEIGHT, 1.6)
+                .add(Attributes.MAX_HEALTH, 100.0)
+                .add(Attributes.STEP_HEIGHT, 1.0)
                 .add(Attributes.FOLLOW_RANGE, 40.0);
     }
 

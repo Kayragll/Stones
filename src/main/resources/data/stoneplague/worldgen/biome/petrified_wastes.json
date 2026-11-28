@@ -67,7 +67,7 @@
         "maxCount": 1
       },
       {
-        "type": "stoneplague:colossus",
+        "type": "stoneplague:petrified_golem",
         "weight": 5,
         "minCount": 1,
         "maxCount": 1

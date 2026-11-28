@@ -13,13 +13,13 @@
   "biome.stoneplague.petrified_wastes": "Petrified Wastes",
   "commands.stoneplague.biome": "Petrified %s columns",
   "entity.stoneplague.gloom_statue": "Gloom",
-  "entity.stoneplague.colossus": "Colossus",
   "item.stoneplague.gloom_statue_spawn_egg": "Gloom Spawn Egg",
-  "item.stoneplague.colossus_spawn_egg": "Colossus Spawn Egg",
   "subtitles.stoneplague.torch_flicker": "Flame flickers",
   "block.stoneplague.stone_heart": "Stone Heart",
   "subtitles.stoneplague.heart_pulse": "Stone Heart pulses",
   "message.stoneplague.heart_shattered": "The Stone Heart shatters! The plague weakens.",
   "commands.stoneplague.heart": "Stone Heart monolith created at %s %s %s",
-  "commands.stoneplague.heart.failed": "Not enough solid rock here (needs a large rock mass without water)"
+  "commands.stoneplague.heart.failed": "Not enough solid rock here (needs a large rock mass without water)",
+  "entity.stoneplague.petrified_golem": "Petrified Golem",
+  "item.stoneplague.petrified_golem_spawn_egg": "Petrified Golem Spawn Egg"
 }
