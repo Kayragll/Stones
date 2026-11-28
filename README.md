@@ -26,6 +26,18 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - **Işık = güvenlik:** Meşale/fener ışığında görebilirsin. Elinde meşale, fener veya ışık saçan bir blok tutarsan 7 blok çevren aydınlık sayılır. Gece görüşü iksiri de işe yarar.
 - **Işıkları söndürürler:** Kimse bakmazken yakındaki ışıklara gidip söndürürler: meşale → yanmış çubuk, fener devrilir, mum/kamp ateşi söner, balkabağı fener → oyma balkabağı. `mobGriefing` kuralına uyar.
 
+## Taşlaşmış Topraklar (yayılan biyom)
+
+![Taşlaşmış Topraklar](biome.png)
+
+- **Nasıl doğar:** Her taş canlı ~30 saniyede bir altındaki küçük bir alanı taşlaştırır; taş canlıların toplandığı yerde biyom kendiliğinden ortaya çıkar. Oyuncu taşa dönüştüğü yerde de bir leke oluşur.
+- **Yayılır:** Oyuncuların çevresinde biyom kenarlarından yavaşça büyür.
+- **Görünüm:** Gürültü haritasıyla lekeler halinde karışık zemin: taş, kırıktaş, yosunlu kırıktaş, yosun, çatlak/yosunlu taş tuğla, çakıl, andezit, tüf, düz taş, kırık derin kayrak. Ağaçlar taşlaşır (gövde taş, tepesi kırık, yapraklar dökülür), yer yer moloz basamakları ve küçük kayalar. Grimsi gök, sis ve havada kül.
+- **Taş heykeller doğar:** Biyomda doğan her canlı taşlaşmış doğar (48 blokta en fazla `biomeStatueCap`, varsayılan 10). Taş Heykel varlığı da burada doğal olarak doğar.
+- **Oyuncu yapıları güvende:** Sadece doğal zemin, bitkiler ve doğal ağaçlar (üstünde doğal yaprak olan gövdeler) değişir. Tarlalar, tahta, tuğla, kütük evler, oyuncunun koyduğu yapraklar korunur. Su ve lav değişmez.
+- Ayarlar: `petrifyTerrain`, `mobCorruptInterval`, `spreadAttempts`, `biomeStatueCap`. `mobGriefing` kapalıysa zemin değişmez.
+- Komut: `/stoneplague biome <yarıçap>` bulunduğun yerde bir leke oluşturur.
+
 ## Atmosfer
 - **Taş sürtünme sesi:** Bakılmadığında hareket eden taş canlıdan gelir (konumlu, ~16 blok).
 - **Kalp atışı:** Taş canlı yaklaştıkça hızlanır ve yükselir (sadece sen duyarsın).
@@ -37,6 +49,7 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 ## Komutlar (op)
 - `/stoneplague petrify <hedefler>` — örn. `/stoneplague petrify @e[type=cow,distance=..10]`
 - `/stoneplague cure <hedefler>`
+- `/stoneplague biome <yarıçap>` — bulunduğun yeri taşlaştır
 
 ## Ayarlar
 `config/stoneplague-common.toml`: doğal spawn şansı, yakın sınır, av menzili, hız (`moveSpeed`, blok/saniye, varsayılan 7 — oyuncu koşusu ~5.6), görüş açısı/mesafesi, oyuncu taşlaşması, kazma hasar çarpanı.

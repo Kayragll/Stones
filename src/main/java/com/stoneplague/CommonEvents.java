@@ -2,6 +2,7 @@ package com.stoneplague;
 
 import com.stoneplague.entity.StoneStatue;
 import com.stoneplague.network.PetrifiedSyncPayload;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -47,12 +48,33 @@ public final class CommonEvents {
         MobSpawnType type = event.getSpawnType();
         if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) return;
         Mob mob = event.getEntity();
+        // Taşlaşmış Topraklar'da doğan her canlı taş heykeldir (sayı sınırıyla).
+        if (event.getLevel().getBiome(mob.blockPosition()).is(PetrifiedLand.BIOME)) {
+            int nearby = event.getLevel().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(48),
+                    Petrification::isPetrified).size();
+            if (nearby >= Config.BIOME_STATUE_CAP.get()) {
+                event.setSpawnCancelled(true);
+            } else if (Petrification.canBePetrified(mob)) {
+                Petrification.petrify(mob);
+            }
+            return;
+        }
         if (!Petrification.canBePetrified(mob)) return;
         if (mob.getRandom().nextDouble() >= Config.NATURAL_SPAWN_CHANCE.get()) return;
         int nearby = event.getLevel().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(64),
                 Petrification::isPetrified).size();
         if (nearby >= Config.NATURAL_SPAWN_NEARBY_CAP.get()) return;
         Petrification.petrify(mob);
+    }
+
+    // ---------- Biyom yayılması ----------
+    @SubscribeEvent
+    public static void levelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (level.getGameTime() % 20 == 0) {
+            PetrifiedLand.spreadTick(level);
+            PetrifiedLand.flush(level);
+        }
     }
 
     // ---------- Tick sonrası: donmuş dönüşü kilitle ----------
@@ -128,6 +150,7 @@ public final class CommonEvents {
                 statue.setCustomNameVisible(false);
                 level.addFreshEntity(statue);
                 Petrification.stoneEffects(level, statue, false);
+                if (PetrifiedLand.canAlterTerrain(level)) PetrifiedLand.corrupt(level, statue.getX(), statue.getZ(), 3);
             }
         } else if (Petrification.isPetrified(event.getEntity())) {
             Petrification.stoneEffects(level, event.getEntity(), true);
@@ -163,6 +186,15 @@ public final class CommonEvents {
                             }
                             int count = n;
                             ctx.getSource().sendSuccess(() -> Component.translatable("commands.stoneplague.petrify", count), true);
+                            return n;
+                        })))
+                .then(Commands.literal("biome").then(Commands.argument("radius", IntegerArgumentType.integer(1, 48))
+                        .executes(ctx -> {
+                            ServerLevel level = ctx.getSource().getLevel();
+                            var pos = ctx.getSource().getPosition();
+                            int n = PetrifiedLand.corrupt(level, pos.x, pos.z, IntegerArgumentType.getInteger(ctx, "radius"));
+                            PetrifiedLand.flush(level);
+                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.stoneplague.biome", n), true);
                             return n;
                         })))
                 .then(Commands.literal("cure").then(Commands.argument("targets", EntityArgument.entities())

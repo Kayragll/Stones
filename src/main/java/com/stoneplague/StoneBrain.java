@@ -88,6 +88,13 @@ public final class StoneBrain {
             Petrification.touch(mob, e);
         }
 
+        // 1b) Ara sıra altındaki zemini taşlaştır: Taşlaşmış Topraklar böyle doğar.
+        int corruptEvery = Config.MOB_CORRUPT_INTERVAL.get();
+        if (corruptEvery > 0 && mob.onGround() && (mob.tickCount + mob.getId() * 7) % corruptEvery == 0
+                && PetrifiedLand.canAlterTerrain(level)) {
+            PetrifiedLand.corrupt(level, mob.getX(), mob.getZ(), 2);
+        }
+
         // 2) Hedef seç (donmuşken de: bakış kesildiği an hemen atılabilsin).
         int phase = (mob.tickCount + mob.getId()) % 10;
         if (state.target != null && (!state.target.isAlive() || !Petrification.canBePetrified(state.target)

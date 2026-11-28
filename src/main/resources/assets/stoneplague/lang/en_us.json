@@ -9,5 +9,7 @@
   "commands.stoneplague.cure": "Cured %s entities",
   "subtitles.stoneplague.stone_grind": "Stone grinds",
   "subtitles.stoneplague.heartbeat": "Heart pounds",
-  "subtitles.stoneplague.petrify": "Something turns to stone"
+  "subtitles.stoneplague.petrify": "Something turns to stone",
+  "biome.stoneplague.petrified_wastes": "Petrified Wastes",
+  "commands.stoneplague.biome": "Petrified %s columns"
 }

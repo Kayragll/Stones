@@ -87,10 +87,19 @@ public class StonePlague {
         modBus.addListener(this::registerAttributes);
         modBus.addListener(this::registerPayloads);
         modBus.addListener(this::creativeTabs);
+        modBus.addListener(this::spawnPlacements);
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(STONE_STATUE.get(), StoneStatue.createAttributes().build());
+    }
+
+    private void spawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+        // Taş heykel Taşlaşmış Topraklar'da her ışıkta, zeminde doğabilir.
+        event.register(STONE_STATUE.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.Mob::checkMobSpawnRules,
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {

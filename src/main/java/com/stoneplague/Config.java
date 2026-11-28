@@ -54,6 +54,22 @@ public final class Config {
             .comment("Söndürmek için ışık arama mesafesi (blok).")
             .defineInRange("extinguishRadius", 6, 1, 16);
 
+
+    // ---- Taşlaşmış Topraklar biyomu ----
+    public static final ModConfigSpec.BooleanValue PETRIFY_TERRAIN = B
+            .comment("Taşlaşmış Topraklar: taş canlılar zemini taşlaştırır ve biyom yayılır (mobGriefing kuralına da uyar).",
+                    "Sadece doğal zemin, bitkiler ve doğal ağaçlar değişir; oyuncu yapılarına dokunulmaz.")
+            .define("petrifyTerrain", true);
+    public static final ModConfigSpec.IntValue MOB_CORRUPT_INTERVAL = B
+            .comment("Her taş canlı bu kadar tick'te bir altındaki küçük bir alanı taşlaştırır (20 tick = 1 sn). 0 = kapalı.")
+            .defineInRange("mobCorruptInterval", 600, 0, 72000);
+    public static final ModConfigSpec.IntValue SPREAD_ATTEMPTS = B
+            .comment("Biyomun kenarlarından yayılma denemesi (oyuncu başına, saniyede). 0 = yayılma kapalı.")
+            .defineInRange("spreadAttempts", 4, 0, 64);
+    public static final ModConfigSpec.IntValue BIOME_STATUE_CAP = B
+            .comment("Taşlaşmış Topraklar'da 48 blok içinde bu kadar taş canlı varsa yenisi doğmaz.")
+            .defineInRange("biomeStatueCap", 10, 0, 200);
+
     public static final ModConfigSpec SPEC = B.build();
 
     private Config() {}

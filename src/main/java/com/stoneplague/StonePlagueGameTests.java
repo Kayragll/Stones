@@ -259,6 +259,37 @@ public class StonePlagueGameTests {
         });
     }
 
+    // ---------- Taşlaşmış Topraklar ----------
+
+    /** Çimli zemin, çiçek ve oyuncu bloğu olan bir alanı taşlaştır: biyom değişmeli, çim/çiçek kalmamalı, tahta durmalı. */
+    @GameTest(template = "arena")
+    public static void corruptsGround(GameTestHelper h) {
+        var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        for (int x = 0; x <= 6; x++) for (int z = 0; z <= 6; z++) h.setBlock(x, 1, z, grass);
+        h.setBlock(2, 2, 2, net.minecraft.world.level.block.Blocks.POPPY.defaultBlockState());
+        h.setBlock(4, 1, 4, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        net.minecraft.core.BlockPos c = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3));
+        PetrifiedLand.corrupt(h.getLevel(), c.getX() + 0.5, c.getZ() + 0.5, 3);
+        h.assertTrue(PetrifiedLand.isPetrifiedBiome(h.getLevel(), c), "biyom değişmedi");
+        h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.POPPY, 2, 2, 2);
+        for (int x = 2; x <= 4; x++) for (int z = 2; z <= 4; z++) {
+            if (x == 4 && z == 4) continue;
+            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.GRASS_BLOCK, x, 1, z);
+        }
+        h.assertBlockPresent(net.minecraft.world.level.block.Blocks.OAK_PLANKS, 4, 1, 4);
+        h.succeed();
+    }
+
+    /** Taşlaşmış Topraklar'da doğal doğan canlı taş heykel olarak doğar. */
+    @GameTest(template = "arena")
+    public static void biomeSpawnsStatues(GameTestHelper h) {
+        net.minecraft.core.BlockPos c = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3));
+        PetrifiedLand.corrupt(h.getLevel(), c.getX() + 0.5, c.getZ() + 0.5, 3);
+        Zombie zombie = EntityType.ZOMBIE.spawn(h.getLevel(), c, net.minecraft.world.entity.MobSpawnType.NATURAL);
+        h.assertTrue(zombie != null && Petrification.isPetrified(zombie), "biyomda doğan zombi taşlaşmamış");
+        h.succeed();
+    }
+
     private static ServerPlayer placePlayer(GameTestHelper h, ServerPlayer player, int x, int z) {
         Vec3 pos = h.absoluteVec(new Vec3(x + 0.5, 2, z + 0.5));
         player.teleportTo(h.getLevel(), pos.x, pos.y, pos.z, 0, 0);
@@ -307,6 +338,30 @@ public class StonePlagueGameTests {
             level.addFreshEntity(mob);
             Petrification.petrify(mob);
         }
+        // Biyom vitrini: ağaçlar, çiçekler, çimen; sonra önündeki alanı taşlaştır (kenarı oyuncunun önünde kalsın).
+        net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(42);
+        var features = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE);
+        var oak = features.getHolderOrThrow(net.minecraft.data.worldgen.features.TreeFeatures.OAK);
+        var birch = features.getHolderOrThrow(net.minecraft.data.worldgen.features.TreeFeatures.BIRCH);
+        for (int i = 0; i < 70; i++) {
+            int tx = spawn.getX() + rnd.nextInt(61) - 30, tz = spawn.getZ() + 6 + rnd.nextInt(50);
+            if (Math.abs(tx - spawn.getX()) < 7 && tz < spawn.getZ() + 12) continue; // heykellerin önünü kapatma
+            var tp = new net.minecraft.core.BlockPos(tx, y, tz);
+            (rnd.nextInt(4) == 0 ? birch : oak).value().place(level, level.getChunkSource().getGenerator(), rnd, tp);
+        }
+        var flowers = new net.minecraft.world.level.block.Block[]{net.minecraft.world.level.block.Blocks.SHORT_GRASS,
+                net.minecraft.world.level.block.Blocks.SHORT_GRASS, net.minecraft.world.level.block.Blocks.SHORT_GRASS,
+                net.minecraft.world.level.block.Blocks.POPPY, net.minecraft.world.level.block.Blocks.DANDELION,
+                net.minecraft.world.level.block.Blocks.CORNFLOWER};
+        for (int dx = -40; dx <= 40; dx++) for (int dz = -4; dz <= 60; dz++) {
+            var fp = new net.minecraft.core.BlockPos(spawn.getX() + dx, y, spawn.getZ() + dz);
+            if (rnd.nextFloat() < 0.18F && level.getBlockState(fp).isAir()
+                    && level.getBlockState(fp.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
+                level.setBlock(fp, flowers[rnd.nextInt(flowers.length)].defaultBlockState(), 2);
+            }
+        }
+        PetrifiedLand.corrupt(level, spawn.getX() + 0.5, spawn.getZ() + 30.5, 25);
+        PetrifiedLand.flush(level);
         h.succeed();
     }
 }
