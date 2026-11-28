@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -52,6 +54,10 @@ public final class StoneBrain {
         public boolean frozen;
         boolean jumping;
         int nextGrindTick;
+        /** Söndürmeye gittiği ışık bloğu. */
+        public BlockPos lightTarget;
+        int lightTicks;
+        int lightCooldownUntil;
     }
 
     public static Mode modeOf(Mob mob) {
@@ -82,18 +88,7 @@ public final class StoneBrain {
             Petrification.touch(mob, e);
         }
 
-        // 2) Biri bakıyorsa: tamamen dur (uçanlar havada asılı kalır).
-        state.frozen = isObserved(level, mob);
-        if (state.frozen) {
-            mob.getNavigation().stop();
-            Vec3 v = mob.getDeltaMovement();
-            mob.setDeltaMovement(0, mode == Mode.WALK ? Math.min(v.y, 0) : (mode == Mode.FLY ? 0 : v.y * 0.5), 0);
-            stopInput(mob);
-            state.jumping = false;
-            return;
-        }
-
-        // 3) Hedef seç.
+        // 2) Hedef seç (donmuşken de: göz kırpıldığı an hemen atılabilsin).
         int phase = (mob.tickCount + mob.getId()) % 10;
         if (state.target != null && (!state.target.isAlive() || !Petrification.canBePetrified(state.target)
                 || state.target.level() != level
@@ -104,40 +99,91 @@ public final class StoneBrain {
             Petrification.ensureFollowRange(mob);
             state.target = findTarget(level, mob, mode);
         }
+        updateLightTarget(level, mob, state);
 
+        // 3) Biri görüyorsa: tamamen dur (uçanlar havada asılı kalır).
+        state.frozen = isObserved(level, mob);
+        if (state.frozen) {
+            mob.getNavigation().stop();
+            Vec3 v = mob.getDeltaMovement();
+            mob.setDeltaMovement(0, mode == Mode.WALK ? Math.min(v.y, 0) : (mode == Mode.FLY ? 0 : v.y * 0.5), 0);
+            stopInput(mob);
+            state.jumping = false;
+            return;
+        }
+
+        // 4) Ne yapacak: ışık söndürme fırsatı mı, av mı?
         LivingEntity target = state.target;
-        if (target == null) {
+        boolean preyClose = target != null && mob.distanceToSqr(target) < 4.0 * 4.0;
+        Vec3 goal;
+        Entity goalEntity = null;
+        if (state.lightTarget != null && !preyClose) {
+            Vec3 light = Vec3.atCenterOf(state.lightTarget);
+            if (mob.getEyePosition().distanceToSqr(light) < 2.4 * 2.4 || mob.position().distanceToSqr(light) < 2.0 * 2.0) {
+                LightSources.extinguish(level, state.lightTarget, mob);
+                state.lightTarget = null;
+                return;
+            }
+            if (++state.lightTicks > 160) { // ulaşamıyor: bir süre vazgeç
+                state.lightTarget = null;
+                state.lightCooldownUntil = mob.tickCount + 200;
+                return;
+            }
+            goal = light;
+            mob.getLookControl().setLookAt(light.x, light.y, light.z);
+        } else if (target != null) {
+            goal = target.position().add(0, target.getBbHeight() * 0.5, 0);
+            goalEntity = target;
+            mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        } else {
             mob.getNavigation().stop();
             stopInput(mob);
             if (mode == Mode.FLY) mob.setDeltaMovement(mob.getDeltaMovement().scale(0.8));
             return;
         }
-        mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
         mob.getLookControl().tick();
 
-        // 4) Hareket (sonunda sürtünme sesi).
+        // 5) Hareket (sonunda sürtünme sesi).
         double bps = Config.MOVE_SPEED.get();
         switch (mode) {
-            case FLY -> home(mob, target, bps / 20.0);
+            case FLY -> home(mob, goal, bps / 20.0);
             case SWIM -> {
-                if (mob.isInWater()) home(mob, target, bps * Config.SWIM_SPEED_FACTOR.get() / 20.0);
+                if (mob.isInWater()) home(mob, goal, bps * Config.SWIM_SPEED_FACTOR.get() / 20.0);
                 else stopInput(mob);
             }
-            case WALK -> walk(mob, state, target, bps, phase);
+            case WALK -> walk(mob, state, goal, goalEntity, bps, phase);
         }
         playGrind(level, mob, state);
     }
 
-    private static void walk(Mob mob, State state, LivingEntity target, double bps, int phase) {
+    /** Yakında söndürülebilir ışık var mı? (Seyrek tarar.) */
+    private static void updateLightTarget(ServerLevel level, Mob mob, State state) {
+        if (!Config.EXTINGUISH_LIGHTS.get() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            state.lightTarget = null;
+            return;
+        }
+        if (state.lightTarget != null && !LightSources.isExtinguishable(level.getBlockState(state.lightTarget))) {
+            state.lightTarget = null;
+        }
+        if (state.lightTarget == null && mob.tickCount >= state.lightCooldownUntil
+                && (mob.tickCount + mob.getId()) % 30 == 0) {
+            state.lightTarget = LightSources.findNearby(level, mob.blockPosition(), Config.EXTINGUISH_RADIUS.get());
+            state.lightTicks = 0;
+        }
+    }
+
+    private static void walk(Mob mob, State state, Vec3 goal, Entity goalEntity, double bps, int phase) {
         double wx, wy, wz;
-        boolean close = mob.distanceToSqr(target) < 2.5 * 2.5 && Math.abs(mob.getY() - target.getY()) < 1.0;
+        boolean close = mob.position().distanceToSqr(goal.x, mob.getY(), goal.z) < 2.5 * 2.5
+                && Math.abs(mob.getY() - (goalEntity != null ? goalEntity.getY() : goal.y - 0.5)) < 1.0;
         if (close) {
             // Çok yakın: yol bulma hedefin bir blok önünde durur, doğrudan üstüne yürü.
             mob.getNavigation().stop();
-            wx = target.getX(); wy = target.getY(); wz = target.getZ();
+            wx = goal.x; wy = goalEntity != null ? goalEntity.getY() : Math.floor(goal.y); wz = goal.z;
         } else {
             if (phase == 0 || mob.getNavigation().isDone()) {
-                mob.getNavigation().moveTo(target, 1.0);
+                if (goalEntity != null) mob.getNavigation().moveTo(goalEntity, 1.0);
+                else mob.getNavigation().moveTo(goal.x, Math.floor(goal.y), goal.z, 1.0);
             }
             // Navigasyon yolu ilerletir ve sıradaki noktayı MoveControl'e yazar; oradan okuyup kendimiz yürürüz.
             mob.getNavigation().tick();
@@ -199,9 +245,8 @@ public final class StoneBrain {
     }
 
     /** Uçan/yüzen: hedefe dümdüz süzül. */
-    private static void home(Mob mob, LivingEntity target, double speed) {
+    private static void home(Mob mob, Vec3 to, double speed) {
         Vec3 from = mob.position().add(0, mob.getBbHeight() * 0.5, 0);
-        Vec3 to = target.position().add(0, target.getBbHeight() * 0.5, 0);
         Vec3 dir = to.subtract(from);
         double len = dir.length();
         if (len < 1.0E-3) return;
@@ -249,11 +294,17 @@ public final class StoneBrain {
         return null;
     }
 
-    /** Herhangi bir oyuncu bu taş canlıyı görüyor mu? */
+    /**
+     * Herhangi bir oyuncu bu taş canlıyı görüyor mu?
+     * Görmek için: bakış konisinde olmalı, arada blok olmamalı, oyuncu göz kırpmıyor olmalı
+     * ve o nokta aydınlık olmalı (ya da oyuncunun elinde ışık / gece görüşü olmalı).
+     */
     public static boolean isObserved(ServerLevel level, Mob mob) {
         double cos = Math.cos(Math.toRadians(Config.OBSERVE_HALF_ANGLE.get()));
         double maxDistSq = sq(Config.OBSERVE_RANGE.get());
         boolean blindnessBreaks = Config.BLINDNESS_BREAKS_GAZE.get();
+        int minLight = Config.MIN_LIGHT_TO_SEE.get();
+        double handLightSq = sq(Config.HAND_LIGHT_RADIUS.get());
         Vec3[] points = {
                 mob.getEyePosition(),
                 mob.position().add(0, mob.getBbHeight() * 0.5, 0),
@@ -261,8 +312,11 @@ public final class StoneBrain {
         };
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !player.isAlive()) continue;
+            if (Blink.isBlinking(player)) continue;
             if (player.distanceToSqr(mob) > maxDistSq) continue;
             if (blindnessBreaks && (player.hasEffect(MobEffects.BLINDNESS) || player.hasEffect(MobEffects.DARKNESS))) continue;
+            boolean nightVision = player.hasEffect(MobEffects.NIGHT_VISION);
+            boolean handLight = LightSources.holdsLight(player);
             Vec3 eye = player.getEyePosition();
             Vec3 look = player.getViewVector(1.0F);
             for (Vec3 p : points) {
@@ -270,6 +324,10 @@ public final class StoneBrain {
                 double len = to.length();
                 if (len < 1.0E-4) return true;
                 if (look.dot(to.scale(1.0 / len)) < cos) continue;
+                // Karanlıkta göremezsin.
+                boolean lit = nightVision || (handLight && len * len <= handLightSq)
+                        || level.getMaxLocalRawBrightness(BlockPos.containing(p)) >= minLight;
+                if (!lit) continue;
                 // VISUAL: cam gibi şeffaf bloklar görüşü engellemez.
                 HitResult hit = level.clip(new ClipContext(eye, p, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
                 if (hit.getType() == HitResult.Type.MISS) return true;

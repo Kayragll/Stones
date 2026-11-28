@@ -35,7 +35,8 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void startTracking(PlayerEvent.StartTracking event) {
         Entity target = event.getTarget();
-        if (target instanceof Mob && target.getData(StonePlague.PETRIFIED) && event.getEntity() instanceof ServerPlayer sp) {
+        if (target instanceof Mob && target.getData(StonePlague.PETRIFIED) && event.getEntity() instanceof ServerPlayer sp
+                && sp.connection != null && sp.connection.hasChannel(PetrifiedSyncPayload.TYPE)) {
             PacketDistributor.sendToPlayer(sp, new PetrifiedSyncPayload(target.getId(), true));
         }
     }
@@ -60,6 +61,12 @@ public final class CommonEvents {
         if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide && Petrification.isPetrified(mob)) {
             StoneBrain.postTick(mob);
         }
+    }
+
+    // ---------- Göz kırpma ----------
+    @SubscribeEvent
+    public static void playerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer sp) Blink.tick(sp);
     }
 
     // ---------- Hasar: sadece kazma ----------

@@ -61,6 +61,10 @@ public class StonePlague {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<StoneBrain.State>> BRAIN_STATE =
             ATTACHMENTS.register("brain_state", () -> AttachmentType.builder(StoneBrain.State::new).build());
 
+    /** Geçici: oyuncunun göz kuruluğu ve kırpma durumu. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Blink.State>> BLINK_STATE =
+            ATTACHMENTS.register("blink_state", () -> AttachmentType.builder(Blink.State::new).build());
+
     public static final DeferredHolder<EntityType<?>, EntityType<StoneStatue>> STONE_STATUE =
             ENTITIES.register("stone_statue", () -> EntityType.Builder.of(StoneStatue::new, MobCategory.MISC)
                     .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10)
@@ -94,8 +98,12 @@ public class StonePlague {
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(PetrifiedSyncPayload.TYPE, PetrifiedSyncPayload.STREAM_CODEC,
-                PetrifiedSyncPayload::handle);
+        var registrar = event.registrar("2");
+        registrar.playToClient(PetrifiedSyncPayload.TYPE, PetrifiedSyncPayload.STREAM_CODEC, PetrifiedSyncPayload::handle);
+        registrar.playToClient(com.stoneplague.network.BlinkSyncPayload.TYPE, com.stoneplague.network.BlinkSyncPayload.STREAM_CODEC,
+                com.stoneplague.network.BlinkSyncPayload::handle);
+        registrar.playToServer(com.stoneplague.network.BlinkRequestPayload.TYPE, com.stoneplague.network.BlinkRequestPayload.STREAM_CODEC,
+                com.stoneplague.network.BlinkRequestPayload::handle);
     }
 
     private void creativeTabs(BuildCreativeModeTabContentsEvent event) {

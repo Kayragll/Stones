@@ -195,6 +195,91 @@ public class StonePlagueGameTests {
         });
     }
 
+    // ---------- Karanlık, ışık ve göz kırpma ----------
+
+    /** Arena'yı taş duvar ve tavanla kapat: içeri hiç gök ışığı girmez. */
+    private static void darkBox(GameTestHelper h) {
+        net.minecraft.world.level.block.state.BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        for (int x = 0; x <= 6; x++) {
+            for (int z = 0; z <= 6; z++) {
+                h.setBlock(x, 5, z, stone);
+                if (x == 0 || x == 6 || z == 0 || z == 6) {
+                    for (int y = 2; y <= 4; y++) h.setBlock(x, y, z, stone);
+                }
+            }
+        }
+    }
+
+    /** Karanlıkta bakılsa bile hareket eder. */
+    @GameTest(template = "arena", batch = "dark_free", timeoutTicks = 300)
+    public static void darkMovesFreely(GameTestHelper h) {
+        darkBox(h);
+        ServerPlayer player = placePlayer(h, h.makeMockServerPlayerInLevel(), 1, 1);
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 4, 2, 4);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 4, 2, 1);
+        Petrification.petrify(zombie);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+        h.succeedWhen(() -> {
+            h.assertTrue(Petrification.isPetrified(cow), "karanlıkta taş canlı hareket etmedi");
+            h.getLevel().getServer().getPlayerList().remove(player);
+        });
+    }
+
+    /** Meşale ışığında bakılınca yine donar. */
+    @GameTest(template = "arena", batch = "dark_torch", timeoutTicks = 200)
+    public static void torchLightFreezes(GameTestHelper h) {
+        darkBox(h);
+        h.setBlock(4, 2, 3, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState());
+        ServerPlayer player = placePlayer(h, h.makeMockServerPlayerInLevel(), 1, 1);
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 4, 2, 4);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 4, 2, 1);
+        Petrification.petrify(zombie);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+        h.runAfterDelay(10, () -> {
+            Vec3 start = zombie.position();
+            h.runAfterDelay(60, () -> {
+                h.getLevel().getServer().getPlayerList().remove(player);
+                h.assertTrue(zombie.position().distanceTo(start) < 0.05, "meşale ışığında bakılırken hareket etti");
+                h.assertBlockPresent(net.minecraft.world.level.block.Blocks.TORCH, 4, 2, 3);
+                h.succeed();
+            });
+        });
+    }
+
+    /** Kimse bakmazken meşaleyi söndürür (yerine yanmış çubuk düşer). */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void extinguishesTorch(GameTestHelper h) {
+        darkBox(h);
+        h.setBlock(1, 2, 1, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState());
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 4, 2, 4);
+        Petrification.petrify(zombie);
+        h.succeedWhen(() -> {
+            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.TORCH, 1, 2, 1);
+            h.assertItemEntityPresent(net.minecraft.world.item.Items.STICK);
+        });
+    }
+
+    /** Göz kırpınca (aydınlıkta, bakarken bile) taş canlı o anda hareket eder. */
+    @GameTest(template = "arena", batch = "blink", timeoutTicks = 100)
+    public static void blinkUnfreezes(GameTestHelper h) {
+        ServerPlayer player = placePlayer(h, h.makeMockServerPlayerInLevel(), 1, 1);
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 5, 2, 5);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 1);
+        Petrification.petrify(zombie);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+        h.runAfterDelay(25, () -> {
+            Vec3 start = zombie.position();
+            h.assertFalse(Blink.isBlinking(player), "erken göz kırptı");
+            Blink.blink(player);
+            h.runAfterDelay(Config.BLINK_DURATION.get() + 2, () -> {
+                double moved = zombie.position().distanceTo(start);
+                h.getLevel().getServer().getPlayerList().remove(player);
+                h.assertTrue(moved > 0.3, "göz kırparken hareket etmedi: " + moved);
+                h.succeed();
+            });
+        });
+    }
+
     private static ServerPlayer placePlayer(GameTestHelper h, ServerPlayer player, int x, int z) {
         Vec3 pos = h.absoluteVec(new Vec3(x + 0.5, 2, z + 0.5));
         player.teleportTo(h.getLevel(), pos.x, pos.y, pos.z, 0, 0);

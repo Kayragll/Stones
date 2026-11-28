@@ -9,5 +9,7 @@
   "commands.stoneplague.cure": "%s canlı iyileştirildi",
   "subtitles.stoneplague.stone_grind": "Taş sürtünüyor",
   "subtitles.stoneplague.heartbeat": "Kalp çarpıyor",
-  "subtitles.stoneplague.petrify": "Bir şey taşa dönüşüyor"
+  "subtitles.stoneplague.petrify": "Bir şey taşa dönüşüyor",
+  "key.stoneplague.blink": "Göz Kırp",
+  "key.categories.stoneplague": "Taş Salgını"
 }
