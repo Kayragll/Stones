@@ -26,7 +26,7 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - `/stoneplague cure <hedefler>`
 
 ## Ayarlar
-`config/stoneplague-common.toml`: doğal spawn şansı, yakın sınır, av menzili, hız, görüş açısı/mesafesi, oyuncu taşlaşması, kazma hasar çarpanı.
+`config/stoneplague-common.toml`: doğal spawn şansı, yakın sınır, av menzili, hız (`moveSpeed`, blok/saniye, varsayılan 7 — oyuncu koşusu ~5.6), görüş açısı/mesafesi, oyuncu taşlaşması, kazma hasar çarpanı.
 
 ## Geliştirme
 - `./gradlew build` — jar

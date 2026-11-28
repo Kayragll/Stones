@@ -14,9 +14,13 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue HUNT_RANGE = B
             .comment("Taş canlıların avlarını arayacağı mesafe (blok).")
             .defineInRange("huntRange", 24.0, 4.0, 128.0);
-    public static final ModConfigSpec.DoubleValue SPEED_MULTIPLIER = B
-            .comment("Bakılmadığında hareket hızı çarpanı (canlının normal hızına göre).")
-            .defineInRange("speedMultiplier", 1.6, 0.1, 10.0);
+    public static final ModConfigSpec.DoubleValue MOVE_SPEED = B
+            .comment("Bakılmadığında hareket hızı (blok/saniye), her taş canlı için aynı.",
+                    "Referans: oyuncu yürüme ~4.3, koşma ~5.6.")
+            .defineInRange("moveSpeed", 7.0, 0.5, 40.0);
+    public static final ModConfigSpec.DoubleValue SWIM_SPEED_FACTOR = B
+            .comment("Su canlılarının hızı = moveSpeed x bu değer.")
+            .defineInRange("swimSpeedFactor", 0.8, 0.1, 5.0);
     public static final ModConfigSpec.DoubleValue OBSERVE_HALF_ANGLE = B
             .comment("Oyuncunun bakış yönünden kaç derecelik açıya kadar olan taş canlılar 'görülmüş' sayılır.",
                     "Ekranın biraz dışını da kapsaması için 60 önerilir.")

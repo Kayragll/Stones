@@ -48,10 +48,18 @@ public final class Petrification {
         mob.stopRiding();
         mob.setNoGravity(false);
         if (mob instanceof net.minecraft.world.entity.ambient.Bat bat) bat.setResting(false);
+        ensureFollowRange(mob);
         if (mob.level() instanceof ServerLevel level) {
             PacketDistributor.sendToPlayersTrackingEntity(mob, new PetrifiedSyncPayload(mob.getId(), true));
             stoneEffects(level, mob, false);
         }
+    }
+
+    /** Yol bulma menzili (inek: 16) avlanma menzilinden kısaysa uzat; yoksa uzaktaki hedefe yol bulamaz. */
+    public static void ensureFollowRange(Mob mob) {
+        var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        double needed = Config.HUNT_RANGE.get() + 8.0;
+        if (attr != null && attr.getBaseValue() < needed) attr.setBaseValue(needed);
     }
 
     /** Taşlaşmayı geri alır (komut ile test için). */

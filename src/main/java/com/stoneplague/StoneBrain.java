@@ -10,7 +10,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ambient.Bat;
@@ -38,9 +37,11 @@ public final class StoneBrain {
 
     /** Hitbox'lar arasında bu kadar boşluk kalsa bile "dokundu" sayılır. */
     private static final double TOUCH_REACH = 0.25;
-    /** Uçan/yüzen taş canlıların temel hızı (blok/tick), speedMultiplier ile çarpılır. */
-    private static final double FLY_SPEED = 0.16;
-    private static final double SWIM_SPEED = 0.12;
+    /**
+     * Yerde yürüme: zza=1 iken düz zeminde denge hızı = 20 * 0.98 * speed / (1 - 0.6 * 0.91)
+     * ~= 43.2 * speed blok/saniye (oyuncu: 0.1 -> 4.3). Bu sayı ile blok/saniye -> Mob#setSpeed değerine çevrilir.
+     */
+    private static final double WALK_BPS_PER_SPEED = 43.2;
 
     public enum Mode { WALK, FLY, SWIM }
 
@@ -98,6 +99,7 @@ public final class StoneBrain {
             state.target = null;
         }
         if (state.target == null && phase == 0) {
+            Petrification.ensureFollowRange(mob);
             state.target = findTarget(level, mob, mode);
         }
 
@@ -112,18 +114,18 @@ public final class StoneBrain {
         mob.getLookControl().tick();
 
         // 4) Hareket.
-        double mult = Config.SPEED_MULTIPLIER.get();
+        double bps = Config.MOVE_SPEED.get();
         switch (mode) {
-            case FLY -> home(mob, target, FLY_SPEED * mult);
+            case FLY -> home(mob, target, bps / 20.0);
             case SWIM -> {
-                if (mob.isInWater()) home(mob, target, SWIM_SPEED * mult);
+                if (mob.isInWater()) home(mob, target, bps * Config.SWIM_SPEED_FACTOR.get() / 20.0);
                 else stopInput(mob);
             }
-            case WALK -> walk(mob, state, target, mult, phase);
+            case WALK -> walk(mob, state, target, bps, phase);
         }
     }
 
-    private static void walk(Mob mob, State state, LivingEntity target, double speedMod, int phase) {
+    private static void walk(Mob mob, State state, LivingEntity target, double bps, int phase) {
         double wx, wy, wz;
         boolean close = mob.distanceToSqr(target) < 2.5 * 2.5 && Math.abs(mob.getY() - target.getY()) < 1.0;
         if (close) {
@@ -132,7 +134,7 @@ public final class StoneBrain {
             wx = target.getX(); wy = target.getY(); wz = target.getZ();
         } else {
             if (phase == 0 || mob.getNavigation().isDone()) {
-                mob.getNavigation().moveTo(target, speedMod);
+                mob.getNavigation().moveTo(target, 1.0);
             }
             // Navigasyon yolu ilerletir ve sıradaki noktayı MoveControl'e yazar; oradan okuyup kendimiz yürürüz.
             mob.getNavigation().tick();
@@ -146,9 +148,10 @@ public final class StoneBrain {
             wz = mob.getMoveControl().getWantedZ();
         }
 
-        float speed = (float) (speedMod * mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        // Canlının kendi hız özelliğinden bağımsız: inek de zombi de aynı hızda gelir.
+        float speed = (float) (bps / WALK_BPS_PER_SPEED);
         if (state.jumping) {
-            mob.setSpeed(speed);
+            setWalkSpeed(mob, speed);
             if (mob.onGround()) state.jumping = false;
         } else {
             // Vanilla MoveControl MOVE_TO mantığı, her canlıda aynı şekilde.
@@ -159,7 +162,7 @@ public final class StoneBrain {
                 float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
                 mob.setYRot(Mth.approachDegrees(mob.getYRot(), yaw, 90.0F));
                 mob.yBodyRot = mob.getYRot();
-                mob.setSpeed(speed);
+                setWalkSpeed(mob, speed);
                 BlockPos pos = mob.blockPosition();
                 BlockState bs = mob.level().getBlockState(pos);
                 VoxelShape shape = bs.getCollisionShape(mob.level(), pos);
@@ -172,6 +175,12 @@ public final class StoneBrain {
             }
         }
         mob.getJumpControl().tick();
+    }
+
+    /** Mob#setSpeed ileri girdiyi de aynı değere eşitler (hız ~ değerin karesi olur); girdiyi 1 yaparak doğrusal yap. */
+    private static void setWalkSpeed(Mob mob, float speed) {
+        mob.setSpeed(speed);
+        mob.setZza(1.0F);
     }
 
     /** Uçan/yüzen: hedefe dümdüz süzül. */

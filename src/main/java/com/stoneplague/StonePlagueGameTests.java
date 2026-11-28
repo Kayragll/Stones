@@ -73,6 +73,38 @@ public class StonePlagueGameTests {
         h.succeed();
     }
 
+    // ---------- Hız: her taş canlı moveSpeed (blok/saniye) hızına ulaşmalı ----------
+
+    @GameTest(template = "track", timeoutTicks = 200)
+    public static void speedZombie(GameTestHelper h) { measureSpeed(h, EntityType.ZOMBIE); }
+
+    @GameTest(template = "track", timeoutTicks = 200)
+    public static void speedCow(GameTestHelper h) { measureSpeed(h, EntityType.COW); }
+
+    @GameTest(template = "track", timeoutTicks = 200)
+    public static void speedSlime(GameTestHelper h) { measureSpeed(h, EntityType.SLIME); }
+
+    @GameTest(template = "track", timeoutTicks = 200)
+    public static void speedBee(GameTestHelper h) { measureSpeed(h, EntityType.BEE); }
+
+    private static void measureSpeed(GameTestHelper h, EntityType<? extends net.minecraft.world.entity.Mob> type) {
+        net.minecraft.world.entity.Mob mob = h.spawn(type, 1, 2, 2);
+        h.spawnWithNoFreeWill(EntityType.COW, 22, 2, 2);
+        Petrification.petrify(mob);
+        double expected = Config.MOVE_SPEED.get();
+        h.runAfterDelay(15, () -> {
+            double x0 = mob.getX(), z0 = mob.getZ();
+            h.runAfterDelay(20, () -> {
+                double dx = mob.getX() - x0, dz = mob.getZ() - z0;
+                double bps = Math.sqrt(dx * dx + dz * dz); // 20 tick = 1 saniye
+                System.out.println("SPEED " + type.toShortString() + " = " + String.format("%.2f", bps) + " blok/sn");
+                h.assertTrue(bps >= expected * 0.75 && bps <= expected * 1.3,
+                        type.toShortString() + " hızı " + String.format("%.2f", bps) + " blok/sn, beklenen ~" + expected);
+                h.succeed();
+            });
+        });
+    }
+
     /** Kazma dışındaki hasar işlemez; ateş tutmaz. */
     @GameTest(template = "arena")
     public static void immuneToNonPickaxe(GameTestHelper h) {
