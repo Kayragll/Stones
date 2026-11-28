@@ -92,6 +92,12 @@ public final class StonePalette {
         return pick(rng, Blocks.STONE, 45, Blocks.ANDESITE, 30, Blocks.COBBLESTONE, 15, Blocks.TUFF, 10);
     }
 
+    /** Taşlaşmış yaprak (taç). */
+    public static BlockState canopy(RandomSource rng) {
+        return pick(rng, Blocks.MOSSY_COBBLESTONE, 30, Blocks.MOSS_BLOCK, 18, Blocks.COBBLESTONE, 12,
+                Blocks.MOSSY_STONE_BRICKS, 10, Blocks.STONE, 10, Blocks.ANDESITE, 10, Blocks.TUFF, 5, Blocks.COBBLED_DEEPSLATE, 5);
+    }
+
     /** Küçük kaya. */
     public static BlockState boulder(long seed, int x, int z, RandomSource rng) {
         return fbm(seed + 202, x, z, 8.0) > 0.55

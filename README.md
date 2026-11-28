@@ -32,7 +32,8 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 
 - **Nasıl doğar:** Her taş canlı ~30 saniyede bir altındaki küçük bir alanı taşlaştırır; taş canlıların toplandığı yerde biyom kendiliğinden ortaya çıkar. Oyuncu taşa dönüştüğü yerde de bir leke oluşur.
 - **Yayılır:** Oyuncuların çevresinde biyom kenarlarından yavaşça büyür.
-- **Görünüm:** Gürültü haritasıyla lekeler halinde karışık zemin: taş, kırıktaş, yosunlu kırıktaş, yosun, çatlak/yosunlu taş tuğla, çakıl, andezit, tüf, düz taş, kırık derin kayrak. Ağaçlar taşlaşır (gövde taş, tepesi kırık, yapraklar dökülür), yer yer moloz basamakları ve küçük kayalar. Grimsi gök, sis ve havada kül.
+- **Görünüm:** Gürültü haritasıyla lekeler halinde karışık zemin: taş, kırıktaş, yosunlu kırıktaş, yosun, çatlak/yosunlu taş tuğla, çakıl, andezit, tüf, düz taş, kırık derin kayrak. Yer yer moloz basamakları, küçük kayalar ve yosun halısı. Grimsi gök, sis ve havada kül.
+- **Taşlaşmış ağaçlar, doğa geri alıyor:** Gövde ve yapraklar taşa döner (yosunlu taş taç, arada boşluklar). Taçların altından parlayan meyveli mağara sarmaşıkları sarkar, gövdeleri sarmaşık ve parlayan liken sarar, üstleri yosunla kaplanır. Parlayan meyveler gece küçük ışık cepleri oluşturur — taş canlılar o ışıkta görülür.
 - **Taş heykeller doğar:** Biyomda doğan her canlı taşlaşmış doğar (48 blokta en fazla `biomeStatueCap`, varsayılan 10). Taş Heykel varlığı da burada doğal olarak doğar.
 - **Oyuncu yapıları güvende:** Sadece doğal zemin, bitkiler ve doğal ağaçlar (üstünde doğal yaprak olan gövdeler) değişir. Tarlalar, tahta, tuğla, kütük evler, oyuncunun koyduğu yapraklar korunur. Su ve lav değişmez.
 - Ayarlar: `petrifyTerrain`, `mobCorruptInterval`, `spreadAttempts`, `biomeStatueCap`. `mobGriefing` kapalıysa zemin değişmez.

@@ -280,6 +280,31 @@ public class StonePlagueGameTests {
         h.succeed();
     }
 
+    /** Ağaç taşlaşır: gövde taş olur, yapraklar dökülmez taşa döner, hiç yaprak kalmaz. */
+    @GameTest(template = "track")
+    public static void treePetrifies(GameTestHelper h) {
+        var log = net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState();
+        var leaves = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState();
+        h.setBlock(5, 2, 2, log);
+        h.setBlock(5, 3, 2, log);
+        int[][] crown = {{5, 4, 2}, {4, 4, 2}, {6, 4, 2}, {5, 4, 1}, {5, 4, 3}, {4, 3, 2}, {6, 3, 2}};
+        for (int[] c : crown) h.setBlock(c[0], c[1], c[2], leaves);
+        net.minecraft.core.BlockPos c = h.absolutePos(new net.minecraft.core.BlockPos(5, 2, 2));
+        PetrifiedLand.corrupt(h.getLevel(), c.getX() + 0.5, c.getZ() + 0.5, 2);
+        int stone = 0;
+        for (int[] k : crown) {
+            var st = h.getBlockState(new net.minecraft.core.BlockPos(k[0], k[1], k[2]));
+            h.assertFalse(st.is(net.minecraft.tags.BlockTags.LEAVES), "yaprak kaldı: " + st);
+            if (!st.isAir()) stone++;
+        }
+        h.assertTrue(stone >= 3, "taç taşa dönmedi (taş blok: " + stone + ")");
+        for (int y = 2; y <= 3; y++) {
+            var st = h.getBlockState(new net.minecraft.core.BlockPos(5, y, 2));
+            h.assertTrue(!st.is(net.minecraft.tags.BlockTags.LOGS) && !st.isAir(), "gövde taşlaşmadı: " + st);
+        }
+        h.succeed();
+    }
+
     /** Taşlaşmış Topraklar'da doğal doğan canlı taş heykel olarak doğar. */
     @GameTest(template = "arena")
     public static void biomeSpawnsStatues(GameTestHelper h) {
@@ -322,7 +347,7 @@ public class StonePlagueGameTests {
         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        level.setDayTime(6000);
+        level.setDayTime("night".equals(System.getenv("STONEPLAGUE_SHOWCASE")) ? 18000 : 6000);
         net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
         EntityType<?>[] types = {EntityType.ZOMBIE, EntityType.COW, EntityType.CREEPER, EntityType.VILLAGER,

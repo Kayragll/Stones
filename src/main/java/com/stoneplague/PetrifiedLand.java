@@ -1,6 +1,7 @@
 package com.stoneplague;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +18,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -118,28 +121,31 @@ public final class PetrifiedLand {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         boolean changed = false;
         boolean underCanopy = false;
-        int brokenTop = -1;
+        boolean firstSolid = true;
         long seed = level.getSeed();
         for (int y = top; y > minY; y--) {
             BlockState s = level.getBlockState(p.set(x, y, z));
-            if (s.isAir() || s.is(Blocks.BARRIER)) continue;
+            if (s.isAir() || s.is(Blocks.BARRIER) || isOvergrowth(s)) continue;
             if (!s.getFluidState().isEmpty()) return changed;              // su/lav: dokunma
             if (s.is(BlockTags.LEAVES)) {
                 if (s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT)) return changed; // oyuncu koymuş
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);    // yapraklar dökülür
+                // Taş yapraklar: taç taşa döner, yer yer boşluklar kalır; üstü yosun, altından parlayan meyve sarkar.
+                if (rng.nextFloat() < 0.14F) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                } else {
+                    level.setBlock(p, StonePalette.canopy(rng), FLAGS);
+                    overgrowCanopy(level, p.immutable(), firstSolid, rng);
+                }
                 underCanopy = true;
+                firstSolid = false;
                 changed = true;
                 continue;
             }
             if (s.is(BlockTags.LOGS)) {
                 if (!underCanopy) return changed;                           // kütük ev olabilir: dokunma
-                if (brokenTop < 0) brokenTop = rng.nextInt(4);              // gövdenin tepesi kırılmış olabilir
-                if (brokenTop > 0) {
-                    brokenTop--;
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
-                } else {
-                    level.setBlock(p, StonePalette.trunk(rng), FLAGS);     // taşlaşmış gövde
-                }
+                level.setBlock(p, StonePalette.trunk(rng), FLAGS);         // taşlaşmış gövde
+                overgrowTrunk(level, p.immutable(), rng);
+                firstSolid = false;
                 changed = true;
                 continue;
             }
@@ -164,6 +170,65 @@ public final class PetrifiedLand {
         return changed;
     }
 
+    // ------------------------------------------------------------------ doğa geri alıyor
+
+    /** Taşlaşmış ağaçların üstündeki bitkiler: sütun yürüyüşünde bunlara dokunulmaz. */
+    private static boolean isOvergrowth(BlockState s) {
+        return s.is(Blocks.CAVE_VINES) || s.is(Blocks.CAVE_VINES_PLANT) || s.is(Blocks.VINE)
+                || s.is(Blocks.GLOW_LICHEN) || s.is(Blocks.MOSS_CARPET);
+    }
+
+    /** Taş taç bloğu: üstüne yosun halısı, altından parlayan meyveli mağara sarmaşığı, yanlarına liken. */
+    private static void overgrowCanopy(ServerLevel level, BlockPos pos, boolean topOfColumn, RandomSource rng) {
+        BlockPos up = pos.above();
+        if (topOfColumn && rng.nextFloat() < 0.4F && level.getBlockState(up).isAir()) {
+            level.setBlock(up, Blocks.MOSS_CARPET.defaultBlockState(), FLAGS);
+        }
+        BlockPos down = pos.below();
+        if (rng.nextFloat() < 0.22F && level.getBlockState(down).isAir()) {
+            int len = 1 + rng.nextInt(4);
+            int placed = 0;
+            BlockPos.MutableBlockPos m = down.mutable();
+            while (placed < len && level.getBlockState(m).isAir()) {
+                placed++;
+                m.move(0, -1, 0);
+            }
+            // Gövde üstte, uç (meyveli olabilir) en altta.
+            for (int i = 0; i < placed; i++) {
+                BlockPos vp = down.below(i);
+                boolean tip = i == placed - 1;
+                BlockState vine = (tip ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT).defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.CaveVines.BERRIES, rng.nextFloat() < 0.5F);
+                level.setBlock(vp, vine, FLAGS);
+            }
+        }
+        if (rng.nextFloat() < 0.12F) attachToSide(level, pos, Blocks.GLOW_LICHEN, rng);
+    }
+
+    /** Taş gövde: yanlarına sarmaşık ve parlayan liken. */
+    private static void overgrowTrunk(ServerLevel level, BlockPos pos, RandomSource rng) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            float r = rng.nextFloat();
+            if (r < 0.22F) attach(level, pos, d, Blocks.VINE);
+            else if (r < 0.30F) attach(level, pos, d, Blocks.GLOW_LICHEN);
+        }
+    }
+
+    private static void attachToSide(ServerLevel level, BlockPos pos, Block block, RandomSource rng) {
+        attach(level, pos, Direction.Plane.HORIZONTAL.getRandomDirection(rng), block);
+    }
+
+    /** pos bloğunun d yönündeki boş hücreye, yüzü pos'a dönük bir sarmaşık/liken koy. */
+    private static void attach(ServerLevel level, BlockPos pos, Direction d, Block block) {
+        BlockPos at = pos.relative(d);
+        if (!level.getBlockState(at).isAir()) return;
+        Direction face = d.getOpposite();
+        BlockState state = block == Blocks.VINE
+                ? Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(face), true)
+                : block.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(face), true);
+        level.setBlock(at, state, FLAGS);
+    }
+
     /** Yer yer moloz basamakları ve küçük kaya yığınları. */
     private static void decorate(ServerLevel level, BlockPos above, long seed, int x, int z, RandomSource rng) {
         if (!level.getBlockState(above).isAir()) return;
@@ -175,6 +240,9 @@ public final class PetrifiedLand {
             if (rng.nextFloat() < 0.35F && level.getBlockState(above.above()).isAir()) {
                 level.setBlock(above.above(), StonePalette.rubble(rng), FLAGS);
             }
+            if (rng.nextFloat() < 0.4F) attachToSide(level, above, Blocks.GLOW_LICHEN, rng);
+        } else if (r < 0.075F) {
+            level.setBlock(above, Blocks.MOSS_CARPET.defaultBlockState(), FLAGS);
         }
     }
 
