@@ -21,7 +21,7 @@ public abstract class LivingEntityRendererMixin {
     @ModifyExpressionValue(method = "getRenderType", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"))
     private ResourceLocation stoneplague$stoneTexture(ResourceLocation original, @Local(argsOnly = true) LivingEntity entity) {
-        return Petrification.isPetrified(entity) ? StoneTexture.LOCATION : original;
+        return Petrification.isPetrified(entity) ? StoneTexture.forOriginal(original) : original;
     }
 
     /** Idle animasyonlarını (kanat çırpma, kol sallanma vb.) dondur. */

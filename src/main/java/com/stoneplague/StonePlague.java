@@ -69,6 +69,7 @@ public class StonePlague {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, com.stoneplague.client.ClientConfig.SPEC);
 
         modBus.addListener(this::registerAttributes);
         modBus.addListener(this::registerPayloads);
