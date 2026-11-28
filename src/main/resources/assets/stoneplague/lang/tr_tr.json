@@ -1,0 +1,10 @@
+{
+  "entity.stoneplague.stone_statue": "Taş Heykel",
+  "entity.stoneplague.stone_statue.named": "%s heykeli",
+  "item.stoneplague.stone_statue_spawn_egg": "Taş Heykel Doğurma Yumurtası",
+  "death.attack.stoneplague.petrification": "%1$s taşa dönüştü",
+  "death.attack.stoneplague.petrification.player": "%1$s, %2$s tarafından taşa dönüştürüldü",
+  "message.stoneplague.need_pickaxe": "Taşı sadece kazma kırabilir!",
+  "commands.stoneplague.petrify": "%s canlı taşa dönüştürüldü",
+  "commands.stoneplague.cure": "%s canlı iyileştirildi"
+}

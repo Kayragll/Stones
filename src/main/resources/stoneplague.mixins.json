@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.stoneplague.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["EntityMixin", "LivingEntityMixin", "MobMixin"],
+  "client": ["LivingEntityRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

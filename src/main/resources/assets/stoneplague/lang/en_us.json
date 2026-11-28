@@ -1,0 +1,10 @@
+{
+  "entity.stoneplague.stone_statue": "Stone Statue",
+  "entity.stoneplague.stone_statue.named": "Statue of %s",
+  "item.stoneplague.stone_statue_spawn_egg": "Stone Statue Spawn Egg",
+  "death.attack.stoneplague.petrification": "%1$s was turned to stone",
+  "death.attack.stoneplague.petrification.player": "%1$s was turned to stone by %2$s",
+  "message.stoneplague.need_pickaxe": "Only a pickaxe can break stone!",
+  "commands.stoneplague.petrify": "Petrified %s entities",
+  "commands.stoneplague.cure": "Cured %s entities"
+}

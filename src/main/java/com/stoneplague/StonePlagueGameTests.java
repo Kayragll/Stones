@@ -1,0 +1,185 @@
+package com.stoneplague;
+
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Otomatik testler: ./gradlew runGameTestServer */
+@GameTestHolder(StonePlague.MODID)
+@PrefixGameTestTemplate(false)
+public class StonePlagueGameTests {
+
+    /** Taş zombi, kimse bakmazken ineğe yürüyüp onu taşa çevirmeli. */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void infectionSpreads(GameTestHelper h) {
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 1, 2, 1);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 5);
+        Petrification.petrify(zombie);
+        h.succeedWhen(() -> h.assertTrue(Petrification.isPetrified(cow), "inek henüz taşlaşmadı"));
+    }
+
+    /** Brain kullanan canlılar (köylü) da taşlaşınca avlanmalı. */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void brainMobHunts(GameTestHelper h) {
+        Villager villager = h.spawn(EntityType.VILLAGER, 1, 2, 1);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 5);
+        Petrification.petrify(villager);
+        h.succeedWhen(() -> h.assertTrue(Petrification.isPetrified(cow), "köylü ineğe ulaşamadı"));
+    }
+
+    /** Kazma dışındaki hasar işlemez; ateş tutmaz. */
+    @GameTest(template = "arena")
+    public static void immuneToNonPickaxe(GameTestHelper h) {
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 3, 2, 3);
+        Petrification.petrify(zombie);
+        float hp = zombie.getHealth();
+        DamageSource generic = h.getLevel().damageSources().generic();
+        zombie.hurt(generic, 10.0F);
+        zombie.hurt(h.getLevel().damageSources().inFire(), 10.0F);
+        zombie.igniteForSeconds(5);
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(zombie.getHealth() == hp, "taş canlı hasar aldı: " + zombie.getHealth());
+            h.assertFalse(zombie.isOnFire(), "taş canlı yanıyor");
+            h.assertTrue(zombie.isAlive(), "taş canlı öldü");
+            h.succeed();
+        });
+    }
+
+    /** /kill gibi bypass hasarı yine öldürür, ölünce taş düşürür. */
+    @GameTest(template = "arena")
+    public static void killDropsCobble(GameTestHelper h) {
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 3, 2, 3);
+        Petrification.petrify(cow);
+        cow.hurt(h.getLevel().damageSources().fellOutOfWorld(), 1000.0F);
+        h.runAfterDelay(25, () -> {
+            h.assertItemEntityPresent(net.minecraft.world.item.Items.COBBLESTONE);
+            h.assertItemEntityNotPresent(net.minecraft.world.item.Items.BEEF);
+            h.succeed();
+        });
+    }
+
+    /** Taşlaşma NBT'ye kaydedilip geri yüklenmeli. */
+    @GameTest(template = "arena")
+    public static void petrificationPersists(GameTestHelper h) {
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 3, 2, 3);
+        Petrification.petrify(cow);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        cow.saveWithoutId(tag);
+        Cow copy = EntityType.COW.create(h.getLevel());
+        copy.load(tag);
+        h.assertTrue(Petrification.isPetrified(copy), "taşlaşma kaydedilmedi");
+        h.assertTrue(copy.isPersistenceRequired(), "taş canlı despawn olabilir");
+        h.succeed();
+    }
+
+    // ---------- Bakış testleri (ayrı batch: başka testlerin canlılarını dondurmasın) ----------
+
+    /** Oyuncu bakarken taş canlı kıpırdamamalı; arkasını dönünce ineğe gidip onu taşlaştırmalı. */
+    @GameTest(template = "arena", batch = "gaze_freeze", timeoutTicks = 300)
+    public static void gazeFreezes(GameTestHelper h) {
+        ServerPlayer player = placePlayer(h, h.makeMockServerPlayerInLevel(), 1, 1);
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 5, 2, 5);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 1);
+        Petrification.petrify(zombie);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+        h.runAfterDelay(10, () -> {
+            Vec3 start = zombie.position();
+            h.runAfterDelay(60, () -> {
+                double moved = zombie.position().distanceTo(start);
+                h.assertTrue(moved < 0.05, "bakılırken taş canlı hareket etti: " + moved);
+                h.assertFalse(Petrification.isPetrified(cow), "bakılırken inek taşlaştı");
+                // Şimdi arkanı dön.
+                Vec3 away = player.getEyePosition().subtract(zombie.getEyePosition().subtract(player.getEyePosition()));
+                player.lookAt(EntityAnchorArgument.Anchor.EYES, away);
+                h.succeedWhen(() -> {
+                    h.assertTrue(Petrification.isPetrified(cow), "arkası dönükken inek taşlaşmadı: z=" + h.relativeVec(zombie.position()) + " c=" + h.relativeVec(cow.position())
+                            + " p=" + h.relativeVec(player.position()) + " tgt=" + zombie.getData(StonePlague.BRAIN_STATE).target
+                            + " frozen=" + zombie.getData(StonePlague.BRAIN_STATE).frozen + " look=" + player.getViewVector(1));
+                    h.getLevel().getServer().getPlayerList().remove(player);
+                });
+            });
+        });
+    }
+
+    /** Oyuncu arkasını dönerse taş canlı gelir; oyuncu ölür ve yerinde heykel kalır. */
+    @GameTest(template = "arena", batch = "gaze_attack", timeoutTicks = 300)
+    public static void lookingAwayKills(GameTestHelper h) {
+        ServerPlayer player = placePlayer(h, makeSurvivalPlayer(h), 1, 1);
+        Zombie zombie = h.spawn(EntityType.ZOMBIE, 5, 2, 5);
+        Petrification.petrify(zombie);
+        // Taş canlının tam tersi yöne bak.
+        Vec3 away = player.getEyePosition().subtract(zombie.getEyePosition().subtract(player.getEyePosition()));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, away);
+        h.succeedWhen(() -> {
+            h.assertTrue(player.isDeadOrDying(), "oyuncu hâlâ yaşıyor");
+            h.assertEntityPresent(StonePlague.STONE_STATUE.get());
+            h.getLevel().getServer().getPlayerList().remove(player);
+        });
+    }
+
+    private static ServerPlayer placePlayer(GameTestHelper h, ServerPlayer player, int x, int z) {
+        Vec3 pos = h.absoluteVec(new Vec3(x + 0.5, 2, z + 0.5));
+        player.teleportTo(h.getLevel(), pos.x, pos.y, pos.z, 0, 0);
+        return player;
+    }
+
+    private static ServerPlayer makeSurvivalPlayer(GameTestHelper h) {
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "stone-victim"), false);
+        ServerPlayer player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+            @Override public boolean isSpectator() { return false; }
+            @Override public boolean isCreative() { return false; }
+        };
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        return player;
+    }
+
+    /**
+     * Sadece STONEPLAGUE_SHOWCASE ortam değişkeni varken: dünya spawn'ının önüne bir sıra taş canlı dizer
+     * (ekran görüntüsü almak için). Normal test çalıştırmalarında hiçbir şey yapmaz.
+     */
+    @GameTest(template = "arena", batch = "zz_showcase")
+    public static void showcase(GameTestHelper h) {
+        if (System.getenv("STONEPLAGUE_SHOWCASE") == null) {
+            h.succeed();
+            return;
+        }
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+        level.setDayTime(6000);
+        net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
+        EntityType<?>[] types = {EntityType.ZOMBIE, EntityType.COW, EntityType.CREEPER, EntityType.VILLAGER,
+                StonePlague.STONE_STATUE.get(), EntityType.PIG, EntityType.SPIDER, EntityType.SHEEP, EntityType.SKELETON};
+        for (int i = 0; i < types.length; i++) {
+            net.minecraft.world.entity.Entity e = types[i].create(level);
+            if (!(e instanceof net.minecraft.world.entity.Mob mob)) continue;
+            double x = spawn.getX() + 0.5 + (i - types.length / 2) * 1.6;
+            double z = spawn.getZ() + 0.5 + 5 + Math.abs(i - types.length / 2) * 0.4;
+            mob.moveTo(x, y, z, 180, 0);
+            mob.setYHeadRot(180);
+            mob.yBodyRot = 180;
+            level.addFreshEntity(mob);
+            Petrification.petrify(mob);
+        }
+        h.succeed();
+    }
+}
