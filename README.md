@@ -2,16 +2,15 @@
 
 Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sadece **kimse bakmazken** hareket ederler ve sadece **kazma** ile kırılabilirler. Oyuncuya dokunurlarsa oyuncu ölür ve yerinde ona uzanan bir taş heykel kalır.
 
-![Taş stilleri: klasik, heykel, yosunlu](screenshot.png)
+![Taş canlılar](screenshot.png)
 
 ## Kurulum
 `build/libs/stoneplague-0.1.0.jar` dosyasını NeoForge 21.1.x kurulu Minecraft 1.21.1'in `mods` klasörüne at.
 
 ## Mekanikler
 - Herhangi bir canlı taşlaşabilir (vanilla + diğer modlar).
-- Görünüm (`config/stoneplague-client.toml` → `stoneStyle`, oyun açıkken değiştirilebilir): `COBBLE` (varsayılan), `MOSSY` (yosunlu), `STATUE` (yıpranmış heykel), `CLASSIC` (kabartmalı).
-- Her küp yüzeyi (kafanın önü, kolun yanı...) taş deseninin kendi boyutunda ayrı bir parçasıyla kaplanır; her canlı farklı parçalar alır. `partShading = true` her parçaya hafif farklı ton ve yukarıdan aşağı koyulaşma verir.
-- Kendi deseni: `tools/textures/<stil>_tile.png` (COBBLE/MOSSY 32x32, STATUE/CLASSIC 64x64, kenarları birleşen) → 4x4 döşeyip `assets/stoneplague/textures/entity/stone_<stil>.png` olarak kaydet.
+- Her küp yüzeyi (kafanın önü, kolun yanı...) taş deseninin kendi boyutunda ayrı bir parçasıyla kaplanır; her canlı farklı parçalar alır. `config/stoneplague-client.toml` → `partShading = true` her parçaya hafif farklı ton ve yukarıdan aşağı koyulaşma verir.
+- Deseni değiştirmek için: `tools/stone_tile.png` (32x32, kenarları birleşen) → 4x4 döşeyip `assets/stoneplague/textures/entity/stone.png` (128x128) olarak kaydet.
 - Bir oyuncu görüyorsa (60° koni + görüş hattı, cam görüşü engellemez) tamamen donar: hareket, kafa, animasyon.
 - Körlük/Karanlık efekti olan oyuncu donduramaz.
 - Ok/mermi seker; ateş, lav, patlama, düşme vb. işlemez. Sadece kazma (ve /kill).

@@ -26,7 +26,7 @@ public abstract class LivingEntityRendererMixin {
     @ModifyExpressionValue(method = "getRenderType", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"))
     private ResourceLocation stoneplague$stoneTexture(ResourceLocation original, @Local(argsOnly = true) LivingEntity entity) {
-        return Petrification.isPetrified(entity) ? StoneTexture.atlas() : original;
+        return Petrification.isPetrified(entity) ? StoneTexture.ATLAS : original;
     }
 
     /** Model çizilirken küp yüzeylerinin ayrı ayrı kaplanmasını aç. */

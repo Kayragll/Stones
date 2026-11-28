@@ -30,8 +30,7 @@ public final class StoneRender {
 
     public static void compileCube(Object cube, ModelPart.Polygon[] polygons, PoseStack.Pose pose,
                                    VertexConsumer buffer, int light, int overlay, int color) {
-        ClientConfig.StoneStyle style = StoneTexture.style();
-        int tile = style.tileSize;
+        int tile = StoneTexture.TILE_SIZE;
         float atlas = tile * 4.0F;
         boolean shading;
         try {

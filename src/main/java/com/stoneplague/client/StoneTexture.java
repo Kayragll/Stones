@@ -3,21 +3,11 @@ package com.stoneplague.client;
 import com.stoneplague.StonePlague;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.Locale;
-
 public final class StoneTexture {
     private StoneTexture() {}
 
-    public static ClientConfig.StoneStyle style() {
-        try {
-            return ClientConfig.STYLE.get();
-        } catch (IllegalStateException notLoadedYet) {
-            return ClientConfig.StoneStyle.COBBLE;
-        }
-    }
-
-    /** Seçili stilin atlas texture'ı (desen karosunun 4x4 döşenmiş hali). */
-    public static ResourceLocation atlas() {
-        return StonePlague.id("textures/entity/stone_" + style().name().toLowerCase(Locale.ROOT) + ".png");
-    }
+    /** 32x32 taş deseninin 4x4 döşenmiş hali (128x128). */
+    public static final ResourceLocation ATLAS = StonePlague.id("textures/entity/stone.png");
+    /** Atlas'taki tek desen karosunun boyutu. */
+    public static final int TILE_SIZE = 32;
 }
