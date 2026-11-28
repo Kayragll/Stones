@@ -95,8 +95,13 @@ public final class Petrification {
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),
                 entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(),
                 breaking ? 60 : 30, entity.getBbWidth() / 2, entity.getBbHeight() / 3, entity.getBbWidth() / 2, 0.1);
-        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                breaking ? SoundEvents.STONE_BREAK : SoundEvents.STONE_PLACE, SoundSource.HOSTILE,
-                1.0F, breaking ? 0.8F : 0.6F);
+        if (breaking) {
+            level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+                    SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 1.0F, 0.8F);
+        } else {
+            // Taşa dönüşme: yayılan çatlaklar + kırılma
+            level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+                    StonePlague.PETRIFY.get(), SoundSource.HOSTILE, 1.2F, 0.9F + level.random.nextFloat() * 0.2F);
+        }
     }
 }

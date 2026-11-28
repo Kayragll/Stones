@@ -6,5 +6,8 @@
   "death.attack.stoneplague.petrification.player": "%1$s, %2$s tarafından taşa dönüştürüldü",
   "message.stoneplague.need_pickaxe": "Taşı sadece kazma kırabilir!",
   "commands.stoneplague.petrify": "%s canlı taşa dönüştürüldü",
-  "commands.stoneplague.cure": "%s canlı iyileştirildi"
+  "commands.stoneplague.cure": "%s canlı iyileştirildi",
+  "subtitles.stoneplague.stone_grind": "Taş sürtünüyor",
+  "subtitles.stoneplague.heartbeat": "Kalp çarpıyor",
+  "subtitles.stoneplague.petrify": "Bir şey taşa dönüşüyor"
 }

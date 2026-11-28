@@ -6,6 +6,7 @@ import com.stoneplague.network.PetrifiedSyncPayload;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
@@ -40,6 +41,17 @@ public class StonePlague {
     private static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+
+    /** Bakılmadığında hareket eden taş canlının sürtünme sesi. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> STONE_GRIND =
+            SOUNDS.register("stone_grind", () -> SoundEvent.createVariableRangeEvent(id("stone_grind")));
+    /** Taş canlı yaklaşınca sadece oyuncunun duyduğu kalp atışı. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT =
+            SOUNDS.register("heartbeat", () -> SoundEvent.createVariableRangeEvent(id("heartbeat")));
+    /** Bir canlı taşa dönüşürken çatlama sesi. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PETRIFY =
+            SOUNDS.register("petrify", () -> SoundEvent.createVariableRangeEvent(id("petrify")));
 
     /** Kalıcı: bu canlı taşlaştı mı? (NBT'ye kaydedilir) */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> PETRIFIED =
@@ -68,6 +80,7 @@ public class StonePlague {
         ATTACHMENTS.register(modBus);
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
+        SOUNDS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, com.stoneplague.client.ClientConfig.SPEC);
 

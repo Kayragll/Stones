@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
@@ -50,6 +51,7 @@ public final class StoneBrain {
         public LivingEntity target;
         public boolean frozen;
         boolean jumping;
+        int nextGrindTick;
     }
 
     public static Mode modeOf(Mob mob) {
@@ -113,7 +115,7 @@ public final class StoneBrain {
         mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
         mob.getLookControl().tick();
 
-        // 4) Hareket.
+        // 4) Hareket (sonunda sürtünme sesi).
         double bps = Config.MOVE_SPEED.get();
         switch (mode) {
             case FLY -> home(mob, target, bps / 20.0);
@@ -123,6 +125,7 @@ public final class StoneBrain {
             }
             case WALK -> walk(mob, state, target, bps, phase);
         }
+        playGrind(level, mob, state);
     }
 
     private static void walk(Mob mob, State state, LivingEntity target, double bps, int phase) {
@@ -175,6 +178,18 @@ public final class StoneBrain {
             }
         }
         mob.getJumpControl().tick();
+    }
+
+    /** Hareket ederken aralıklarla taş sürtünme sesi (sesler üst üste binerek kesintisiz duyulur). */
+    private static void playGrind(ServerLevel level, Mob mob, State state) {
+        if (mob.tickCount < state.nextGrindTick) return;
+        Vec3 v = mob.getDeltaMovement();
+        boolean moving = v.x * v.x + v.z * v.z > 0.0016 || mob.getNavigation().isInProgress();
+        if (!moving) return;
+        float size = Math.max(0.6F, Math.min(2.0F, mob.getBbWidth() * mob.getBbHeight()));
+        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), StonePlague.STONE_GRIND.get(), SoundSource.HOSTILE,
+                0.9F, (1.15F - size * 0.2F) * (0.9F + level.random.nextFloat() * 0.2F));
+        state.nextGrindTick = mob.tickCount + 11 + level.random.nextInt(4);
     }
 
     /** Mob#setSpeed ileri girdiyi de aynı değere eşitler (hız ~ değerin karesi olur); girdiyi 1 yaparak doğrusal yap. */

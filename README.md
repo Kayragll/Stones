@@ -21,6 +21,14 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - Vanilla saldırıları (slime teması, balon balığı vb.) devre dışı; tek saldırıları dokunup taşlaştırmak.
 - Ejderha, Wither, Warden, Elder Guardian bağışık (`data/stoneplague/tags/entity_type/petrification_immune.json`).
 
+## Atmosfer
+- **Taş sürtünme sesi:** Bakılmadığında hareket eden taş canlıdan gelir (konumlu, ~16 blok).
+- **Kalp atışı:** Taş canlı yaklaştıkça hızlanır ve yükselir (sadece sen duyarsın).
+- **Çatlama sesi:** Bir canlı taşa dönüşürken.
+- **Ekran kenarı kararması** yaklaştıkça artar, kalp atışıyla nabız gibi atar; çok yakındayken **hafif kamera titremesi**.
+- Hepsi `config/stoneplague-client.toml` dosyasından kapatılabilir (`heartbeat`, `screenDarkening`, `cameraShake`, `presenceRange`). Ses seviyesi: Ayarlar → Müzik ve Sesler → Düşman Yaratıklar.
+- Sesler `tools/gen_sounds.py` ile sıfırdan üretildi (telifsiz).
+
 ## Komutlar (op)
 - `/stoneplague petrify <hedefler>` — örn. `/stoneplague petrify @e[type=cow,distance=..10]`
 - `/stoneplague cure <hedefler>`
