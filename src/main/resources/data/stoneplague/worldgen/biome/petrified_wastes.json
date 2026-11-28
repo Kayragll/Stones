@@ -59,6 +59,18 @@
         "weight": 30,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "stoneplague:gloom_statue",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "stoneplague:colossus",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [],

@@ -4,6 +4,7 @@ import com.stoneplague.entity.StoneStatue;
 import com.stoneplague.network.PetrifiedSyncPayload;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -197,6 +198,14 @@ public final class CommonEvents {
                             ctx.getSource().sendSuccess(() -> Component.translatable("commands.stoneplague.biome", n), true);
                             return n;
                         })))
+                .then(Commands.literal("heart").executes(ctx -> {
+                    ServerLevel level = ctx.getSource().getLevel();
+                    BlockPos at = BlockPos.containing(ctx.getSource().getPosition()).below(12);
+                    boolean ok = com.stoneplague.worldgen.StoneHeartFeature.generate(level, at, level.random);
+                    if (ok) ctx.getSource().sendSuccess(() -> Component.translatable("commands.stoneplague.heart", at.getX(), at.getY(), at.getZ()), true);
+                    else ctx.getSource().sendFailure(Component.translatable("commands.stoneplague.heart.failed"));
+                    return ok ? 1 : 0;
+                }))
                 .then(Commands.literal("cure").then(Commands.argument("targets", EntityArgument.entities())
                         .executes(ctx -> {
                             int n = 0;

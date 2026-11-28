@@ -1,14 +1,39 @@
 {
   "stone_grind": {
     "subtitle": "subtitles.stoneplague.stone_grind",
-    "sounds": ["stoneplague:stone_grind1", "stoneplague:stone_grind2", "stoneplague:stone_grind3"]
+    "sounds": [
+      "stoneplague:stone_grind1",
+      "stoneplague:stone_grind2",
+      "stoneplague:stone_grind3"
+    ]
   },
   "heartbeat": {
     "subtitle": "subtitles.stoneplague.heartbeat",
-    "sounds": ["stoneplague:heartbeat"]
+    "sounds": [
+      "stoneplague:heartbeat"
+    ]
   },
   "petrify": {
     "subtitle": "subtitles.stoneplague.petrify",
-    "sounds": ["stoneplague:petrify1", "stoneplague:petrify2", "stoneplague:petrify3"]
+    "sounds": [
+      "stoneplague:petrify1",
+      "stoneplague:petrify2",
+      "stoneplague:petrify3"
+    ]
+  },
+  "torch_flicker": {
+    "subtitle": "subtitles.stoneplague.torch_flicker",
+    "sounds": [
+      "stoneplague:torch_flicker"
+    ]
+  },
+  "heart_pulse": {
+    "subtitle": "subtitles.stoneplague.heart_pulse",
+    "sounds": [
+      {
+        "name": "stoneplague:heart_pulse",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

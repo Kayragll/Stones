@@ -18,6 +18,8 @@ public final class StoneRender {
     public static boolean active;
     /** Çizilen canlıya özel tohum (her canlı farklı desen parçaları alır). */
     public static int seed;
+    /** Canlıya özel genel ton (Karartan daha koyu). */
+    public static float tone = 1.0F;
 
     private static int mix(int h) {
         h ^= h >>> 16;
@@ -41,7 +43,7 @@ public final class StoneRender {
 
         int cubeHash = mix(System.identityHashCode(cube) ^ seed);
         // Parça başına ton: her parça hafif farklı renkte taş gibi.
-        float partTone = shading ? 0.86F + (cubeHash >>> 24) / 255.0F * 0.14F : 1.0F;
+        float partTone = (shading ? 0.86F + (cubeHash >>> 24) / 255.0F * 0.14F : 1.0F) * tone;
         int ca = color >>> 24, cr = (color >> 16) & 0xFF, cg = (color >> 8) & 0xFF, cb = color & 0xFF;
 
         Matrix4f matrix = pose.pose();

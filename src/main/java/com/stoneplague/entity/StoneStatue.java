@@ -1,5 +1,6 @@
 package com.stoneplague.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -28,6 +29,26 @@ public class StoneStatue extends PathfinderMob {
 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    // ---- Türe özel davranış kancaları (StoneBrain çağırır) ----
+
+    /** Her sunucu tick'inde, donmuş olsun olmasın. */
+    public void stoneTick(ServerLevel level, boolean frozen) {}
+
+    /** Söndürmek için ışıklara yürür mü? */
+    public boolean walksToLights() {
+        return true;
+    }
+
+    /** moveSpeed çarpanı. */
+    public double speedFactor() {
+        return 1.0;
+    }
+
+    /** Yol bulamazsa dümdüz yürüyüp önündeki blokları kırar mı? */
+    public boolean breaksBlocks() {
         return false;
     }
 }

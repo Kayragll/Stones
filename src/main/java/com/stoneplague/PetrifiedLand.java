@@ -261,6 +261,9 @@ public final class PetrifiedLand {
                 if (!level.hasChunk(x >> 4, z >> 4)) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 if (!isPetrifiedBiome(level, new BlockPos(x, y, z))) continue;
+                // Biyom yalnızca bir Taş Kalbi'nin yakınında kendiliğinden yayılır.
+                if (Config.SPREAD_REQUIRES_HEART.get() && !com.stoneplague.block.StoneHeartBlockEntity
+                        .isNearActiveHeart(level, new BlockPos(x, y, z), Config.HEART_SPREAD_RANGE.get())) continue;
                 double ang = rng.nextDouble() * Math.PI * 2;
                 int dist = 3 + rng.nextInt(4);
                 int tx = x + Mth.floor(Math.cos(ang) * dist), tz = z + Mth.floor(Math.sin(ang) * dist);

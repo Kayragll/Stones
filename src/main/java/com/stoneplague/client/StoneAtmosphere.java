@@ -59,6 +59,11 @@ public final class StoneAtmosphere {
                 // 2 blok ve altı = tam yoğunluk
                 target = (float) Mth.clamp(1.0 - (nearest - 2.0) / (range - 2.0), 0.0, 1.0);
             }
+            // Taş Kalbi'ne yaklaştıkça da (28 blok içinde) kalp atışı ve kararma.
+            for (net.minecraft.core.BlockPos h : com.stoneplague.block.StoneHeartBlockEntity.CLIENT_HEARTS) {
+                double d = Math.sqrt(h.distToCenterSqr(player.position()));
+                if (d < 28) target = Math.max(target, (float) Mth.clamp(1.0 - (d - 3.0) / 25.0, 0.0, 1.0));
+            }
         }
         presence += (target - presence) * (target > presence ? 0.15F : 0.05F);
 

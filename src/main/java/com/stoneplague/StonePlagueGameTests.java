@@ -315,6 +315,98 @@ public class StonePlagueGameTests {
         h.succeed();
     }
 
+    // ---------- Yeni taş yaratıklar ----------
+
+    /** Karartan, yanına gitmeden uzaktaki meşaleyi söndürür. */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void gloomExtinguishesFromAfar(GameTestHelper h) {
+        darkBox(h);
+        h.setBlock(1, 2, 1, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState());
+        var gloom = h.spawn(StonePlague.GLOOM_STATUE.get(), 5, 2, 5);
+        net.minecraft.world.phys.Vec3 torch = net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1)));
+        h.succeedWhen(() -> {
+            h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.TORCH, 1, 2, 1);
+            h.assertTrue(gloom.position().distanceTo(torch) > 3.0, "Karartan meşalenin yanına yürüdü");
+        });
+    }
+
+    /** Dev Heykel, ulaşamadığı hedefe duvarı kırarak gider. */
+    @GameTest(template = "hall", timeoutTicks = 600)
+    public static void colossusBreaksWall(GameTestHelper h) {
+        var cobble = net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+        for (int z = 0; z <= 6; z++) for (int y = 2; y <= 8; y++) h.setBlock(12, y, z, cobble);
+        h.spawn(StonePlague.COLOSSUS.get(), 3, 2, 3);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 24, 2, 3);
+        h.succeedWhen(() -> {
+            h.assertTrue(Petrification.isPetrified(cow), "Dev Heykel duvarı aşıp ineğe ulaşamadı");
+            int broken = 0;
+            for (int z = 0; z <= 6; z++) for (int y = 2; y <= 8; y++) {
+                if (!h.getBlockState(new net.minecraft.core.BlockPos(12, y, z)).is(net.minecraft.world.level.block.Blocks.COBBLESTONE)) broken++;
+            }
+            h.assertTrue(broken >= 4, "duvardan yeterince blok kırılmadı: " + broken);
+        });
+    }
+
+    // ---------- Taş Kalbi ----------
+
+    /** Kalp kırılınca çevresindeki taş canlılar paramparça olur. (Ayrı batch: komşu testlerin canlılarını öldürmesin.) */
+    @GameTest(template = "arena", batch = "heart_shatter")
+    public static void heartShatters(GameTestHelper h) {
+        h.setBlock(3, 2, 3, StonePlague.STONE_HEART.get().defaultBlockState());
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 2, 1);
+        Petrification.petrify(zombie);
+        h.runAfterDelay(2, () -> {
+            h.getLevel().destroyBlock(h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3)), false);
+            h.runAfterDelay(2, () -> {
+                h.assertFalse(zombie.isAlive(), "kalp kırıldı ama taş canlı hayatta");
+                h.succeed();
+            });
+        });
+    }
+
+    /** Monolit, biyom değiştirici ile overworld biyomlarının yeraltı yapılarına eklenmiş olmalı. */
+    @GameTest(template = "arena")
+    public static void heartInWorldgen(GameTestHelper h) {
+        var reg = h.getLevel().registryAccess();
+        var placedKey = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE,
+                StonePlague.id("stone_heart"));
+        var placed = reg.registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE).getHolderOrThrow(placedKey);
+        for (var biomeKey : java.util.List.of(net.minecraft.world.level.biome.Biomes.PLAINS, net.minecraft.world.level.biome.Biomes.DARK_FOREST,
+                net.minecraft.world.level.biome.Biomes.DESERT)) {
+            var biome = reg.registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(biomeKey);
+            var steps = biome.getGenerationSettings().features();
+            int idx = net.minecraft.world.level.levelgen.GenerationStep.Decoration.UNDERGROUND_STRUCTURES.ordinal();
+            h.assertTrue(steps.size() > idx && steps.get(idx).contains(placed), biomeKey.location() + " biyomunda Taş Kalbi yok");
+        }
+        h.succeed();
+    }
+
+    /** Dolu kaya içinde monolit odası oluşur, kalp ortada açıkta durur. */
+    @GameTest(template = "arena", batch = "heart_gen", timeoutTicks = 100)
+    public static void heartMonolithGenerates(GameTestHelper h) {
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        net.minecraft.core.BlockPos origin = h.absolutePos(new net.minecraft.core.BlockPos(3, 30, 3));
+        var level = h.getLevel();
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(origin.offset(-9, -8, -9), origin.offset(9, 8, 9))) {
+            level.setBlock(p, stone, 2);
+        }
+        boolean ok = com.stoneplague.worldgen.StoneHeartFeature.generate(level, origin, level.random);
+        h.assertTrue(ok, "monolit oluşturulamadı");
+        net.minecraft.core.BlockPos heart = null;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(origin.offset(-1, -8, -1), origin.offset(1, 8, 1))) {
+            if (level.getBlockState(p).is(StonePlague.STONE_HEART.get())) heart = p.immutable();
+        }
+        h.assertTrue(heart != null, "kalp bloğu yok");
+        h.assertTrue(level.getBlockEntity(heart) instanceof com.stoneplague.block.StoneHeartBlockEntity, "kalp blok varlığı yok");
+        // Kalbin dört yanı açık olmalı.
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            h.assertTrue(level.getBlockState(heart.relative(d)).isAir() || !level.getBlockState(heart.relative(d)).isSolid(),
+                    "kalbin " + d + " yanı kapalı");
+        }
+        h.assertTrue(level.getBlockState(origin.offset(5, 0, 0)).isAir(), "oda oyulmamış");
+        h.succeed();
+    }
+
     private static ServerPlayer placePlayer(GameTestHelper h, ServerPlayer player, int x, int z) {
         Vec3 pos = h.absoluteVec(new Vec3(x + 0.5, 2, z + 0.5));
         player.teleportTo(h.getLevel(), pos.x, pos.y, pos.z, 0, 0);
@@ -350,18 +442,39 @@ public class StonePlagueGameTests {
         level.setDayTime("night".equals(System.getenv("STONEPLAGUE_SHOWCASE")) ? 18000 : 6000);
         net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
-        EntityType<?>[] types = {EntityType.ZOMBIE, EntityType.COW, EntityType.CREEPER, EntityType.VILLAGER,
+        boolean heartMode = "heart".equals(System.getenv("STONEPLAGUE_SHOWCASE"));
+        EntityType<?>[] types = heartMode
+                ? new EntityType<?>[]{StonePlague.GLOOM_STATUE.get(), EntityType.ZOMBIE, StonePlague.COLOSSUS.get(), EntityType.COW, StonePlague.GLOOM_STATUE.get()}
+                : new EntityType<?>[]{EntityType.ZOMBIE, EntityType.COW, EntityType.CREEPER, EntityType.VILLAGER,
                 StonePlague.STONE_STATUE.get(), EntityType.PIG, EntityType.SPIDER, EntityType.SHEEP, EntityType.SKELETON};
         for (int i = 0; i < types.length; i++) {
             net.minecraft.world.entity.Entity e = types[i].create(level);
             if (!(e instanceof net.minecraft.world.entity.Mob mob)) continue;
-            double x = spawn.getX() + 0.5 + (i - types.length / 2) * 1.6;
+            double x = spawn.getX() + 0.5 + (i - types.length / 2) * (heartMode ? 3.0 : 1.6);
             double z = spawn.getZ() + 0.5 + 5 + Math.abs(i - types.length / 2) * 0.4;
+            if (heartMode) { // pencerenin önünü kapatmasınlar: iki yana diz
+                x = spawn.getX() + 0.5 + (i < types.length / 2 ? -1 : 1) * (6 + (i % 3) * 3.2);
+                z = spawn.getZ() + 0.5 + 4 + i;
+            }
             mob.moveTo(x, y, z, 180, 0);
             mob.setYHeadRot(180);
             mob.yBodyRot = 180;
             level.addFreshEntity(mob);
             Petrification.petrify(mob);
+        }
+        if (heartMode) {
+            var rock = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+            // Oda tabanı göz hizasının biraz altında olsun.
+            net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(spawn.getX(), y + 4, spawn.getZ() + 17);
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(c.offset(-10, -5, -10), c.offset(10, 9, 10))) level.setBlock(p, rock, 2);
+            com.stoneplague.worldgen.StoneHeartFeature.generate(level, c, net.minecraft.util.RandomSource.create(7));
+            // Oyuncuya bakan tarafta göz hizasında geniş bir giriş aç.
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(new net.minecraft.core.BlockPos(c.getX() - 3, y, c.getZ() - 10),
+                    new net.minecraft.core.BlockPos(c.getX() + 3, y + 5, c.getZ() - 5))) {
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            h.succeed();
+            return;
         }
         // Biyom vitrini: ağaçlar, çiçekler, çimen; sonra önündeki alanı taşlaştır (kenarı oyuncunun önünde kalsın).
         net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(42);

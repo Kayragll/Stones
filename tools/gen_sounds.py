@@ -163,7 +163,56 @@ def petrify(seed, dur=1.4):
     return normalize(fade(x, 0.002, 0.15), -1.5)
 
 
+# ------------------------------------------------------------------ alev titremesi
+def torch_flicker(seed=7, dur=1.5):
+    """Alev çırpınır: sıkışık çatırtılar + nefes gibi hışırtı dalgaları, sonunda boğuk fışş."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    # hışırtı: bant geçiren gürültü, düzensiz genlik (alev çırpınması 6-11 Hz)
+    hiss = bandpass(rng.standard_normal(n), 900, 5000)
+    flutter = 0.55 + 0.45 * np.sin(2 * np.pi * (7 + 3 * np.sin(2 * np.pi * 0.7 * tt)) * tt)
+    hiss *= flutter * np.clip(1.2 - tt / dur, 0.2, 1.0) * 0.35
+    # çatırtılar
+    crackle = np.zeros(n)
+    for _ in range(70):
+        i = rng.integers(0, int(n * 0.85))
+        m = int(rng.uniform(0.001, 0.004) * SR)
+        crackle[i:i + m] += highpass(rng.standard_normal(m), 2000) * env_exp(m, 0.0008) * rng.uniform(0.3, 1.0)
+    # sonda sönme: alçalan boğuk fışş
+    fz = int(0.45 * SR)
+    fizz = lowpass(rng.standard_normal(fz), 2500) * np.linspace(1, 0, fz) ** 1.5 * 0.6
+    x = hiss + crackle * 0.8
+    x[-fz:] += fizz
+    return normalize(fade(x, 0.02, 0.1), -3.0)
+
+
+# ------------------------------------------------------------------ Taş Kalbi nabzı
+def heart_pulse(seed=3, dur=2.4):
+    """Yeraltından gelen derin, taş gibi nabız: yavaş yükselen alçak uğultu + gümbürtü + uyumsuz taş çınlaması."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    env = (1 - np.exp(-tt / 0.08)) * np.exp(-tt / 0.75)
+    f0 = 44 + 6 * np.exp(-tt / 0.2)
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    drone = (np.sin(ph) + 0.55 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph + 0.4) + 0.15 * np.sin(5 * ph)) * env
+    drone = np.tanh(drone * 1.6)
+    rumble = lowpass(rng.standard_normal(n), 140) * np.exp(-tt / 0.5) * 2.2
+    ring = np.zeros(n)
+    for f, a, tau in [(311, 0.10, 0.9), (497, 0.07, 0.7), (733, 0.05, 0.5), (1046, 0.03, 0.35)]:
+        ring += a * np.sin(2 * np.pi * f * tt + rng.random() * 6) * np.exp(-tt / tau) * (1 - np.exp(-tt / 0.02))
+    # ikinci, daha zayıf vuruş (lub-dub gibi)
+    off = int(0.42 * SR)
+    second = np.zeros(n)
+    second[off:] = drone[: n - off] * 0.55
+    x = drone + second + rumble * 0.4 + ring
+    return normalize(fade(x, 0.005, 0.3), -1.5)
+
+
 if __name__ == "__main__":
+    write_ogg("heart_pulse", heart_pulse())
+    write_ogg("torch_flicker", torch_flicker())
     for i in range(1, 4):
         write_ogg(f"stone_grind{i}", grind(seed=10 + i))
         write_ogg(f"petrify{i}", petrify(seed=20 + i))

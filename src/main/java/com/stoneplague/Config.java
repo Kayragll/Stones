@@ -66,6 +66,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue SPREAD_ATTEMPTS = B
             .comment("Biyomun kenarlarından yayılma denemesi (oyuncu başına, saniyede). 0 = yayılma kapalı.")
             .defineInRange("spreadAttempts", 4, 0, 64);
+    public static final ModConfigSpec.BooleanValue SPREAD_REQUIRES_HEART = B
+            .comment("Biyom yalnızca bir Taş Kalbi'nin yakınında kendiliğinden yayılır. false: her yerde yayılır.")
+            .define("spreadRequiresHeart", true);
+    public static final ModConfigSpec.DoubleValue HEART_SPREAD_RANGE = B
+            .comment("Taş Kalbi'nin yayılmayı sürdürdüğü yatay mesafe (blok).")
+            .defineInRange("heartSpreadRange", 96.0, 8.0, 512.0);
     public static final ModConfigSpec.IntValue BIOME_STATUE_CAP = B
             .comment("Taşlaşmış Topraklar'da 48 blok içinde bu kadar taş canlı varsa yenisi doğmaz.")
             .defineInRange("biomeStatueCap", 10, 0, 200);

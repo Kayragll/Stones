@@ -41,6 +41,7 @@ public abstract class LivingEntityRendererMixin {
         }
         StoneRender.active = true;
         StoneRender.seed = entity.getUUID().hashCode();
+        StoneRender.tone = entity instanceof com.stoneplague.entity.GloomStatue ? 0.55F : 1.0F;
         try {
             original.call(model, pose, buffer, light, overlay, color);
         } finally {

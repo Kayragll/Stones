@@ -26,6 +26,27 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - **Işık = güvenlik:** Meşale/fener ışığında görebilirsin. Elinde meşale, fener veya ışık saçan bir blok tutarsan 7 blok çevren aydınlık sayılır. Gece görüşü iksiri de işe yarar.
 - **Işıkları söndürürler:** Kimse bakmazken yakındaki ışıklara gidip söndürürler: meşale → yanmış çubuk, fener devrilir, mum/kamp ateşi söner, balkabağı fener → oyma balkabağı. `mobGriefing` kuralına uyar.
 
+## Taş yaratıklar
+
+![Karartan, Dev Heykel ve Taş Kalbi](creatures_heart.png)
+
+| Yaratık | Ne yapar |
+|---|---|
+| **Taş Heykel** | Taşa dönen oyuncunun heykeli; kolları uzanmış, avlanır. |
+| **Karartan** | Uzun, koyu taş figür. Yakınındaki meşale/fener/mumlar titrer; kimse bakmazken yürümeden 12 blok uzaktaki ışıkları söndürür (söndüreceği ışık önce 1.5 sn şiddetle titrer — bakarsan vazgeçer). |
+| **Dev Heykel** | ~4.5 blok boyunda, yavaş, 120 can. Yol bulamazsa dümdüz yürür ve önündeki blokları kırar (obsidyen/ana kaya hariç, `mobGriefing`'e uyar). |
+
+Hepsi bakılınca donar, sadece kazmayla kırılır. Taşlaşmış Topraklar'da ve Taş Kalbi odasında doğarlar; doğurma yumurtaları yaratıcı menüde.
+
+## Taş Kalbi (yeraltı monoliti)
+- Yeraltında (y -40 ile 0 arası) nadiren bir mağara odası oluşur; ortasında taş bir monolit ve monolitin açık katında nabız gibi atan **Taş Kalbi**.
+- **Ses:** Derin bir nabız atar; ~64 bloktan duyulur ve yaklaştıkça yükselir — sesi takip ederek bulursun. 28 blok içinde kalp atışı ve ekran kararması da başlar.
+- **Yüzeydeki iz:** Kalbin üstündeki yüzey zamanla genişleyen bir alanda Taşlaşmış Topraklar'a döner (6'dan 40 blok yarıçapa).
+- **Salgının kaynağı:** Biyom yalnızca bir Taş Kalbi'nin 96 blok yakınında kendiliğinden yayılır (`spreadRequiresHeart`).
+- **Muhafızlar:** Odada her zaman birkaç taş yaratık bulunur.
+- **Kırmak:** Çok sert (en az demir kazma). Kırılınca 48 blok içindeki bütün taş canlılar paramparça olur, yayılma durur, 250 XP düşer.
+- Komut: `/stoneplague heart` — bulunduğun yerin 12 blok altına bir monolit odası oluşturur (dolu kaya gerekir).
+
 ## Taşlaşmış Topraklar (yayılan biyom)
 
 ![Taşlaşmış Topraklar](biome.png)
@@ -51,6 +72,7 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - `/stoneplague petrify <hedefler>` — örn. `/stoneplague petrify @e[type=cow,distance=..10]`
 - `/stoneplague cure <hedefler>`
 - `/stoneplague biome <yarıçap>` — bulunduğun yeri taşlaştır
+- `/stoneplague heart` — altında bir Taş Kalbi monoliti oluştur
 
 ## Ayarlar
 `config/stoneplague-common.toml`: doğal spawn şansı, yakın sınır, av menzili, hız (`moveSpeed`, blok/saniye, varsayılan 7 — oyuncu koşusu ~5.6), görüş açısı/mesafesi, oyuncu taşlaşması, kazma hasar çarpanı.

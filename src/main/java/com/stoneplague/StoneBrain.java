@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
+import com.stoneplague.entity.StoneStatue;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,6 +55,7 @@ public final class StoneBrain {
         public boolean frozen;
         boolean jumping;
         int nextGrindTick;
+        boolean direct;
         /** Söndürmeye gittiği ışık bloğu. */
         public BlockPos lightTarget;
         int lightTicks;
@@ -110,6 +112,8 @@ public final class StoneBrain {
 
         // 3) Biri görüyorsa: tamamen dur (uçanlar havada asılı kalır).
         state.frozen = isObserved(level, mob);
+        StoneStatue statue = mob instanceof StoneStatue st ? st : null;
+        if (statue != null) statue.stoneTick(level, state.frozen);
         if (state.frozen) {
             mob.getNavigation().stop();
             Vec3 v = mob.getDeltaMovement();
@@ -151,21 +155,22 @@ public final class StoneBrain {
         mob.getLookControl().tick();
 
         // 5) Hareket (sonunda sürtünme sesi).
-        double bps = Config.MOVE_SPEED.get();
+        double bps = Config.MOVE_SPEED.get() * (statue != null ? statue.speedFactor() : 1.0);
         switch (mode) {
             case FLY -> home(mob, goal, bps / 20.0);
             case SWIM -> {
                 if (mob.isInWater()) home(mob, goal, bps * Config.SWIM_SPEED_FACTOR.get() / 20.0);
                 else stopInput(mob);
             }
-            case WALK -> walk(mob, state, goal, goalEntity, bps, phase);
+            case WALK -> walk(mob, state, goal, goalEntity, bps, phase, statue != null && statue.breaksBlocks());
         }
         playGrind(level, mob, state);
     }
 
     /** Yakında söndürülebilir ışık var mı? (Seyrek tarar.) */
     private static void updateLightTarget(ServerLevel level, Mob mob, State state) {
-        if (!Config.EXTINGUISH_LIGHTS.get() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!Config.EXTINGUISH_LIGHTS.get() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                || (mob instanceof StoneStatue st && !st.walksToLights())) {
             state.lightTarget = null;
             return;
         }
@@ -179,7 +184,7 @@ public final class StoneBrain {
         }
     }
 
-    private static void walk(Mob mob, State state, Vec3 goal, Entity goalEntity, double bps, int phase) {
+    private static void walk(Mob mob, State state, Vec3 goal, Entity goalEntity, double bps, int phase, boolean breaker) {
         double wx, wy, wz;
         boolean close = mob.position().distanceToSqr(goal.x, mob.getY(), goal.z) < 2.5 * 2.5
                 && Math.abs(mob.getY() - (goalEntity != null ? goalEntity.getY() : goal.y - 0.5)) < 1.0;
@@ -188,20 +193,28 @@ public final class StoneBrain {
             mob.getNavigation().stop();
             wx = goal.x; wy = goalEntity != null ? goalEntity.getY() : Math.floor(goal.y); wz = goal.z;
         } else {
-            if (phase == 0 || mob.getNavigation().isDone()) {
+            if (phase == 0 || (!state.direct && mob.getNavigation().isDone())) {
                 if (goalEntity != null) mob.getNavigation().moveTo(goalEntity, 1.0);
                 else mob.getNavigation().moveTo(goal.x, Math.floor(goal.y), goal.z, 1.0);
+                Path path = mob.getNavigation().getPath();
+                // Blok kıranlar ulaşılamayan hedefe dümdüz yürür (duvarları kırarak).
+                state.direct = breaker && (path == null || !path.canReach());
             }
-            // Navigasyon yolu ilerletir ve sıradaki noktayı MoveControl'e yazar; oradan okuyup kendimiz yürürüz.
-            mob.getNavigation().tick();
-            if (mob.getNavigation().isDone() || !mob.getMoveControl().hasWanted()) {
-                stopInput(mob);
-                mob.getJumpControl().tick();
-                return;
+            if (state.direct) {
+                mob.getNavigation().stop();
+                wx = goal.x; wy = mob.getY(); wz = goal.z;
+            } else {
+                // Navigasyon yolu ilerletir ve sıradaki noktayı MoveControl'e yazar; oradan okuyup kendimiz yürürüz.
+                mob.getNavigation().tick();
+                if (mob.getNavigation().isDone() || !mob.getMoveControl().hasWanted()) {
+                    stopInput(mob);
+                    mob.getJumpControl().tick();
+                    return;
+                }
+                wx = mob.getMoveControl().getWantedX();
+                wy = mob.getMoveControl().getWantedY();
+                wz = mob.getMoveControl().getWantedZ();
             }
-            wx = mob.getMoveControl().getWantedX();
-            wy = mob.getMoveControl().getWantedY();
-            wz = mob.getMoveControl().getWantedZ();
         }
 
         // Canlının kendi hız özelliğinden bağımsız: inek de zombi de aynı hızda gelir.
@@ -294,6 +307,8 @@ public final class StoneBrain {
             Path path = mob.getNavigation().createPath(c, 0);
             if (path != null && path.canReach()) return c;
         }
+        // Blok kıranlar için duvar engel değil: en yakın canlıya git.
+        if (mob instanceof StoneStatue st && st.breaksBlocks() && !candidates.isEmpty()) return candidates.get(0);
         // Ulaşılabilir yol yoksa yine de en yakın oyuncuya yönel (kapıları zorlasınlar).
         for (LivingEntity c : candidates) {
             if (c instanceof Player) return c;

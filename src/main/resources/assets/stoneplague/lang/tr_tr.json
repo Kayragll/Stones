@@ -11,5 +11,15 @@
   "subtitles.stoneplague.heartbeat": "Kalp çarpıyor",
   "subtitles.stoneplague.petrify": "Bir şey taşa dönüşüyor",
   "biome.stoneplague.petrified_wastes": "Taşlaşmış Topraklar",
-  "commands.stoneplague.biome": "%s sütun taşlaştırıldı"
+  "commands.stoneplague.biome": "%s sütun taşlaştırıldı",
+  "entity.stoneplague.gloom_statue": "Karartan",
+  "entity.stoneplague.colossus": "Dev Heykel",
+  "item.stoneplague.gloom_statue_spawn_egg": "Karartan Doğurma Yumurtası",
+  "item.stoneplague.colossus_spawn_egg": "Dev Heykel Doğurma Yumurtası",
+  "subtitles.stoneplague.torch_flicker": "Alev titriyor",
+  "block.stoneplague.stone_heart": "Taş Kalbi",
+  "subtitles.stoneplague.heart_pulse": "Taş Kalbi atıyor",
+  "message.stoneplague.heart_shattered": "Taş Kalbi parçalandı! Salgın zayıflıyor.",
+  "commands.stoneplague.heart": "Taş Kalbi monoliti oluşturuldu: %s %s %s",
+  "commands.stoneplague.heart.failed": "Burada yeterince dolu kaya yok (susuz, büyük bir kaya kütlesi gerekir)"
 }
