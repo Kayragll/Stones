@@ -54,17 +54,6 @@ public final class Config {
             .comment("Söndürmek için ışık arama mesafesi (blok).")
             .defineInRange("extinguishRadius", 6, 1, 16);
 
-    // ---- Göz kırpma ----
-    public static final ModConfigSpec.IntValue BLINK_INTERVAL = B
-            .comment("Yakında taş canlı varken gözler bu kadar tick'te kurur ve oyuncu otomatik göz kırpar (20 tick = 1 sn). 0 = kapalı.")
-            .defineInRange("blinkInterval", 200, 0, 12000);
-    public static final ModConfigSpec.IntValue BLINK_DURATION = B
-            .comment("Göz kırpma süresi (tick). Bu sürede oyuncu hiçbir şey göremez.")
-            .defineInRange("blinkDuration", 6, 1, 40);
-    public static final ModConfigSpec.DoubleValue BLINK_SENSE_RANGE = B
-            .comment("Gözlerin kurumaya başlaması için taş canlının ne kadar yakında olması gerektiği (blok).")
-            .defineInRange("blinkSenseRange", 24.0, 4.0, 128.0);
-
     public static final ModConfigSpec SPEC = B.build();
 
     private Config() {}

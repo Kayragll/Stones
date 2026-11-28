@@ -195,7 +195,7 @@ public class StonePlagueGameTests {
         });
     }
 
-    // ---------- Karanlık, ışık ve göz kırpma ----------
+    // ---------- Karanlık ve ışık ----------
 
     /** Arena'yı taş duvar ve tavanla kapat: içeri hiç gök ışığı girmez. */
     private static void darkBox(GameTestHelper h) {
@@ -256,27 +256,6 @@ public class StonePlagueGameTests {
         h.succeedWhen(() -> {
             h.assertBlockNotPresent(net.minecraft.world.level.block.Blocks.TORCH, 1, 2, 1);
             h.assertItemEntityPresent(net.minecraft.world.item.Items.STICK);
-        });
-    }
-
-    /** Göz kırpınca (aydınlıkta, bakarken bile) taş canlı o anda hareket eder. */
-    @GameTest(template = "arena", batch = "blink", timeoutTicks = 100)
-    public static void blinkUnfreezes(GameTestHelper h) {
-        ServerPlayer player = placePlayer(h, h.makeMockServerPlayerInLevel(), 1, 1);
-        Zombie zombie = h.spawn(EntityType.ZOMBIE, 5, 2, 5);
-        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 1);
-        Petrification.petrify(zombie);
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
-        h.runAfterDelay(25, () -> {
-            Vec3 start = zombie.position();
-            h.assertFalse(Blink.isBlinking(player), "erken göz kırptı");
-            Blink.blink(player);
-            h.runAfterDelay(Config.BLINK_DURATION.get() + 2, () -> {
-                double moved = zombie.position().distanceTo(start);
-                h.getLevel().getServer().getPlayerList().remove(player);
-                h.assertTrue(moved > 0.3, "göz kırparken hareket etmedi: " + moved);
-                h.succeed();
-            });
         });
     }
 

@@ -21,11 +21,10 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - Vanilla saldırıları (slime teması, balon balığı vb.) devre dışı; tek saldırıları dokunup taşlaştırmak.
 - Ejderha, Wither, Warden, Elder Guardian bağışık (`data/stoneplague/tags/entity_type/petrification_immune.json`).
 
-## Karanlık, ışık ve göz kırpma
+## Karanlık ve ışık
 - **Karanlıkta göremezsin:** Taş canlının bulunduğu yerin ışığı `minLightToSee` (varsayılan 5) altındaysa bakılsa bile hareket eder. Ay ışıklı açık gece = 4, yani gece dışarısı da tehlikeli.
 - **Işık = güvenlik:** Meşale/fener ışığında görebilirsin. Elinde meşale, fener veya ışık saçan bir blok tutarsan 7 blok çevren aydınlık sayılır. Gece görüşü iksiri de işe yarar.
 - **Işıkları söndürürler:** Kimse bakmazken yakındaki ışıklara gidip söndürürler: meşale → yanmış çubuk, fener devrilir, mum/kamp ateşi söner, balkabağı fener → oyma balkabağı. `mobGriefing` kuralına uyar.
-- **Göz kırpma:** Yakında taş canlı varken gözlerin kurur (sol alttaki göz ve çubuk). Çubuk dolunca otomatik göz kırparsın: 0.3 sn hiçbir şey göremezsin ve taş canlılar hareket eder. **B** tuşuyla istediğin an kırpıp sayacı sıfırla (tuş Kontroller menüsünden değiştirilebilir).
 
 ## Atmosfer
 - **Taş sürtünme sesi:** Bakılmadığında hareket eden taş canlıdan gelir (konumlu, ~16 blok).

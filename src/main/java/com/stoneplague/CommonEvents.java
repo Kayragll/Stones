@@ -63,12 +63,6 @@ public final class CommonEvents {
         }
     }
 
-    // ---------- Göz kırpma ----------
-    @SubscribeEvent
-    public static void playerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer sp) Blink.tick(sp);
-    }
-
     // ---------- Hasar: sadece kazma ----------
     @SubscribeEvent
     public static void incomingDamage(LivingIncomingDamageEvent event) {

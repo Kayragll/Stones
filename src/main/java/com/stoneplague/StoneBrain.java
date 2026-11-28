@@ -88,7 +88,7 @@ public final class StoneBrain {
             Petrification.touch(mob, e);
         }
 
-        // 2) Hedef seç (donmuşken de: göz kırpıldığı an hemen atılabilsin).
+        // 2) Hedef seç (donmuşken de: bakış kesildiği an hemen atılabilsin).
         int phase = (mob.tickCount + mob.getId()) % 10;
         if (state.target != null && (!state.target.isAlive() || !Petrification.canBePetrified(state.target)
                 || state.target.level() != level
@@ -296,7 +296,7 @@ public final class StoneBrain {
 
     /**
      * Herhangi bir oyuncu bu taş canlıyı görüyor mu?
-     * Görmek için: bakış konisinde olmalı, arada blok olmamalı, oyuncu göz kırpmıyor olmalı
+     * Görmek için: bakış konisinde olmalı, arada blok olmamalı
      * ve o nokta aydınlık olmalı (ya da oyuncunun elinde ışık / gece görüşü olmalı).
      */
     public static boolean isObserved(ServerLevel level, Mob mob) {
@@ -312,7 +312,6 @@ public final class StoneBrain {
         };
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !player.isAlive()) continue;
-            if (Blink.isBlinking(player)) continue;
             if (player.distanceToSqr(mob) > maxDistSq) continue;
             if (blindnessBreaks && (player.hasEffect(MobEffects.BLINDNESS) || player.hasEffect(MobEffects.DARKNESS))) continue;
             boolean nightVision = player.hasEffect(MobEffects.NIGHT_VISION);
