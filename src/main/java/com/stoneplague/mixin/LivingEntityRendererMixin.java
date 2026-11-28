@@ -3,6 +3,11 @@ package com.stoneplague.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.stoneplague.client.StoneRender;
+import net.minecraft.client.model.EntityModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stoneplague.Petrification;
 import com.stoneplague.client.StoneTexture;
@@ -21,7 +26,26 @@ public abstract class LivingEntityRendererMixin {
     @ModifyExpressionValue(method = "getRenderType", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"))
     private ResourceLocation stoneplague$stoneTexture(ResourceLocation original, @Local(argsOnly = true) LivingEntity entity) {
-        return Petrification.isPetrified(entity) ? StoneTexture.forOriginal(original) : original;
+        return Petrification.isPetrified(entity) ? StoneTexture.atlas() : original;
+    }
+
+    /** Model çizilirken küp yüzeylerinin ayrı ayrı kaplanmasını aç. */
+    @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
+    private void stoneplague$stoneModel(EntityModel<?> model, PoseStack pose, VertexConsumer buffer, int light, int overlay, int color,
+                                        Operation<Void> original, @Local(argsOnly = true) LivingEntity entity) {
+        if (!Petrification.isPetrified(entity)) {
+            original.call(model, pose, buffer, light, overlay, color);
+            return;
+        }
+        StoneRender.active = true;
+        StoneRender.seed = entity.getUUID().hashCode();
+        try {
+            original.call(model, pose, buffer, light, overlay, color);
+        } finally {
+            StoneRender.active = false;
+        }
     }
 
     /** Idle animasyonlarını (kanat çırpma, kol sallanma vb.) dondur. */

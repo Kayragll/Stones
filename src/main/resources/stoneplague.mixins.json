@@ -4,6 +4,6 @@
   "package": "com.stoneplague.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["EntityMixin", "LivingEntityMixin", "MobMixin"],
-  "client": ["LivingEntityRendererMixin"],
+  "client": ["LivingEntityRendererMixin", "ModelPartCubeMixin"],
   "injectors": { "defaultRequire": 1 }
 }

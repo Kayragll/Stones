@@ -9,8 +9,9 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 
 ## Mekanikler
 - Herhangi bir canlı taşlaşabilir (vanilla + diğer modlar).
-- Görünüm: 3 stil (`config/stoneplague-client.toml` → `stoneStyle`): `STATUE` (varsayılan, yıpranmış heykel taşı), `CLASSIC` (klasik taş), `MOSSY` (yosunlu). Oyun açıkken değiştirilebilir.
-- Desen her modelin kendi texture boyutunda döşenir, gerilmez. Kendi texture'ını kullanmak için `assets/stoneplague/textures/entity/stone_<stil>.png` dosyasını değiştir (64x64, kenarları birleşen/tileable olmalı). Üretici script: `tools/gen_stone_textures.py`.
+- Görünüm (`config/stoneplague-client.toml` → `stoneStyle`, oyun açıkken değiştirilebilir): `COBBLE` (varsayılan), `MOSSY` (yosunlu), `STATUE` (yıpranmış heykel), `CLASSIC` (kabartmalı).
+- Her küp yüzeyi (kafanın önü, kolun yanı...) taş deseninin kendi boyutunda ayrı bir parçasıyla kaplanır; her canlı farklı parçalar alır. `partShading = true` her parçaya hafif farklı ton ve yukarıdan aşağı koyulaşma verir.
+- Kendi deseni: `tools/textures/<stil>_tile.png` (COBBLE/MOSSY 32x32, STATUE/CLASSIC 64x64, kenarları birleşen) → 4x4 döşeyip `assets/stoneplague/textures/entity/stone_<stil>.png` olarak kaydet.
 - Bir oyuncu görüyorsa (60° koni + görüş hattı, cam görüşü engellemez) tamamen donar: hareket, kafa, animasyon.
 - Körlük/Karanlık efekti olan oyuncu donduramaz.
 - Ok/mermi seker; ateş, lav, patlama, düşme vb. işlemez. Sadece kazma (ve /kill).
