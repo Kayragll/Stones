@@ -65,8 +65,14 @@ public final class CommonEvents {
     // ---------- Hasar: sadece kazma ----------
     @SubscribeEvent
     public static void incomingDamage(LivingIncomingDamageEvent event) {
-        if (!Petrification.isPetrified(event.getEntity())) return;
         DamageSource source = event.getSource();
+        // Taş canlıların tek saldırısı taşlaştırmadır: vanilla saldırıları (slime teması, balon balığı vb.) iptal.
+        if (!source.is(StonePlague.PETRIFICATION)
+                && (Petrification.isPetrified(source.getEntity()) || Petrification.isPetrified(source.getDirectEntity()))) {
+            event.setCanceled(true);
+            return;
+        }
+        if (!Petrification.isPetrified(event.getEntity())) return;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return; // /kill ve boşluk
         Mob stone = (Mob) event.getEntity();
         if (source.getDirectEntity() instanceof Player player && source.getEntity() == player) {

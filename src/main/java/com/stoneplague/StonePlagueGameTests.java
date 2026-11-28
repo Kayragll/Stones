@@ -42,6 +42,37 @@ public class StonePlagueGameTests {
         h.succeedWhen(() -> h.assertTrue(Petrification.isPetrified(cow), "köylü ineğe ulaşamadı"));
     }
 
+    /** Slime kendi zıplama kontrolünü dinlemese de ineğe gidip onu taşlaştırmalı. */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void slimeHunts(GameTestHelper h) {
+        net.minecraft.world.entity.monster.Slime slime = h.spawn(EntityType.SLIME, 1, 2, 1);
+        slime.setSize(2, true);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 5);
+        Petrification.petrify(slime);
+        h.succeedWhen(() -> h.assertTrue(Petrification.isPetrified(cow), "slime ineğe ulaşamadı"));
+    }
+
+    /** Uçan canlılar da avlanmalı (havada süzülerek). */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void flyerHunts(GameTestHelper h) {
+        net.minecraft.world.entity.animal.Bee bee = h.spawn(EntityType.BEE, 1, 2, 1);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 5);
+        Petrification.petrify(bee);
+        h.succeedWhen(() -> h.assertTrue(Petrification.isPetrified(cow), "arı ineğe ulaşamadı"));
+    }
+
+    /** Taş canlıların vanilla saldırıları hasar vermemeli (tek saldırıları taşlaştırma). */
+    @GameTest(template = "arena")
+    public static void noVanillaAttacks(GameTestHelper h) {
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 2, 1);
+        Cow cow = h.spawnWithNoFreeWill(EntityType.COW, 5, 2, 5);
+        Petrification.petrify(zombie);
+        float hp = cow.getHealth();
+        cow.hurt(h.getLevel().damageSources().mobAttack(zombie), 5.0F);
+        h.assertTrue(cow.getHealth() == hp, "taş canlının vanilla saldırısı hasar verdi");
+        h.succeed();
+    }
+
     /** Kazma dışındaki hasar işlemez; ateş tutmaz. */
     @GameTest(template = "arena")
     public static void immuneToNonPickaxe(GameTestHelper h) {

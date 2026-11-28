@@ -17,7 +17,8 @@ Taş canlılar doğal olarak doğar, dokundukları canlıyı taşa çevirir. Sad
 - Körlük/Karanlık efekti olan oyuncu donduramaz.
 - Ok/mermi seker; ateş, lav, patlama, düşme vb. işlemez. Sadece kazma (ve /kill).
 - Ölünce cobblestone (bazen gravel) düşürür.
-- Uçan/yüzen canlılar taşlaşınca hareketsiz heykel olur (ama yine dokunanı taşlaştırır).
+- Her taş canlı saldırgandır: yürüyenler yol bularak, uçanlar (arı, papağan, yarasa, ghast, phantom...) havada süzülerek, su canlıları suda yüzerek gelir. Bakınca uçanlar havada asılı kalır.
+- Vanilla saldırıları (slime teması, balon balığı vb.) devre dışı; tek saldırıları dokunup taşlaştırmak.
 - Ejderha, Wither, Warden, Elder Guardian bağışık (`data/stoneplague/tags/entity_type/petrification_immune.json`).
 
 ## Komutlar (op)

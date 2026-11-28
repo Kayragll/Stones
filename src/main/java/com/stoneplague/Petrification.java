@@ -20,6 +20,7 @@ public final class Petrification {
     private Petrification() {}
 
     public static boolean isPetrified(Entity entity) {
+        if (entity == null) return false;
         return entity instanceof StoneStatue || (entity instanceof Mob && entity.getData(StonePlague.PETRIFIED));
     }
 
@@ -46,6 +47,7 @@ public final class Petrification {
         mob.ejectPassengers();
         mob.stopRiding();
         mob.setNoGravity(false);
+        if (mob instanceof net.minecraft.world.entity.ambient.Bat bat) bat.setResting(false);
         if (mob.level() instanceof ServerLevel level) {
             PacketDistributor.sendToPlayersTrackingEntity(mob, new PetrifiedSyncPayload(mob.getId(), true));
             stoneEffects(level, mob, false);

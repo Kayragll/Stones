@@ -14,7 +14,7 @@ public abstract class LivingEntityMixin {
     @Inject(method = "calculateEntityAnimation", at = @At("HEAD"), cancellable = true)
     private void stoneplague$freezeWalk(boolean includeHeight, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (Petrification.isPetrified(self) && self.getX() == self.xo && self.getZ() == self.zo) {
+        if (Petrification.isPetrified(self) && self.getX() == self.xo && self.getY() == self.yo && self.getZ() == self.zo) {
             ci.cancel();
         }
     }

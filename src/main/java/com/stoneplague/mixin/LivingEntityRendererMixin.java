@@ -48,6 +48,27 @@ public abstract class LivingEntityRendererMixin {
         }
     }
 
+    /**
+     * Donmuş (yerinden kıpırdamayan) taş canlıda yürüme animasyonunu tick'ler arası ara değer olmadan çiz.
+     * Aksi halde animasyon hızı sıfırlanmadığı için bacaklar her karede ileri geri titrer.
+     */
+    @ModifyExpressionValue(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/WalkAnimationState;speed(F)F"))
+    private float stoneplague$steadyLimbAmount(float original, @Local(argsOnly = true) LivingEntity entity) {
+        return isStill(entity) ? entity.walkAnimation.speed() : original;
+    }
+
+    @ModifyExpressionValue(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/WalkAnimationState;position(F)F"))
+    private float stoneplague$steadyLimbSwing(float original, @Local(argsOnly = true) LivingEntity entity) {
+        return isStill(entity) ? entity.walkAnimation.position() : original;
+    }
+
+    private static boolean isStill(LivingEntity entity) {
+        return Petrification.isPetrified(entity)
+                && entity.getX() == entity.xo && entity.getY() == entity.yo && entity.getZ() == entity.zo;
+    }
+
     /** Idle animasyonlarını (kanat çırpma, kol sallanma vb.) dondur. */
     @ModifyExpressionValue(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE",
