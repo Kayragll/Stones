@@ -87,7 +87,7 @@ def grind(seed, dur=0.7):
     return normalize(fade(x, 0.04, 0.12), -4.0)
 
 
-# ------------------------------------------------------------------ kalp atışı
+# ------------------------------------------------------------------ gümbürtü (çatlamada kullanılır)
 def thump(freq0, freq1, dur, tau, amp):
     n = int(dur * SR)
     tt = np.arange(n) / SR
@@ -97,22 +97,6 @@ def thump(freq0, freq1, dur, tau, amp):
     # hafif doygunluk: üst harmonikler eklenir, küçük hoparlörlerde de duyulur
     body = np.tanh(body * 2.2) / np.tanh(2.2)
     return body * amp
-
-
-def heartbeat():
-    n = int(0.62 * SR)
-    x = np.zeros(n)
-    lub = thump(95, 48, 0.32, 0.075, 1.0)
-    dub = thump(110, 58, 0.28, 0.06, 0.7)
-    x[:len(lub)] += lub
-    off = int(0.2 * SR)
-    x[off:off + len(dub)] += dub
-    # yumuşak "tık" (kapak sesi), çok alçak geçirgen
-    rng = np.random.default_rng(1)
-    click = lowpass(rng.standard_normal(int(0.02 * SR)), 400) * env_exp(int(0.02 * SR), 0.005) * 3
-    x[:len(click)] += click
-    x[off:off + len(click)] += click * 0.7
-    return normalize(fade(x, 0.002, 0.08), -2.0)
 
 
 # ------------------------------------------------------------------ taşa dönüşme (çatlama)
@@ -187,34 +171,47 @@ def torch_flicker(seed=7, dur=1.5):
     return normalize(fade(x, 0.02, 0.1), -3.0)
 
 
-# ------------------------------------------------------------------ Taş Kalbi nabzı
-def heart_pulse(seed=3, dur=2.4):
-    """Yeraltından gelen derin, taş gibi nabız: yavaş yükselen alçak uğultu + gümbürtü + uyumsuz taş çınlaması."""
+# ------------------------------------------------------------------ Taş Kalbi borozanı
+def heart_horn(seed=11, dur=4.2):
+    """Toprağın altından gelen boğuk borozan: alçak pirinç tonu, kısık parlaklık, vibrato, sonda aşağı sönme, mağara yankısı."""
     rng = np.random.default_rng(seed)
     n = int(dur * SR)
     tt = np.arange(n) / SR
-    env = (1 - np.exp(-tt / 0.08)) * np.exp(-tt / 0.75)
-    f0 = 44 + 6 * np.exp(-tt / 0.2)
-    ph = 2 * np.pi * np.cumsum(f0) / SR
-    drone = (np.sin(ph) + 0.55 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph + 0.4) + 0.15 * np.sin(5 * ph)) * env
-    drone = np.tanh(drone * 1.6)
-    rumble = lowpass(rng.standard_normal(n), 140) * np.exp(-tt / 0.5) * 2.2
-    ring = np.zeros(n)
-    for f, a, tau in [(311, 0.10, 0.9), (497, 0.07, 0.7), (733, 0.05, 0.5), (1046, 0.03, 0.35)]:
-        ring += a * np.sin(2 * np.pi * f * tt + rng.random() * 6) * np.exp(-tt / tau) * (1 - np.exp(-tt / 0.02))
-    # ikinci, daha zayıf vuruş (lub-dub gibi)
-    off = int(0.42 * SR)
-    second = np.zeros(n)
-    second[off:] = drone[: n - off] * 0.55
-    x = drone + second + rumble * 0.4 + ring
-    return normalize(fade(x, 0.005, 0.3), -1.5)
+    attack, release = 0.45, 1.3
+    body_end = dur - release - 0.6
+    amp = np.clip(tt / attack, 0, 1) ** 1.5
+    amp *= np.where(tt > body_end, np.exp(-(tt - body_end) / (release * 0.45)), 1.0)
+    # perde: başta hafif aşağıdan kayma, ortada vibrato, sonda aşağı iniş
+    f0 = 52.0
+    scoop = 1 - 0.035 * np.exp(-tt / 0.12)
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 4.6 * tt) * np.clip((tt - 0.6) / 0.8, 0, 1)
+    sag = 1 - 0.07 * np.clip((tt - body_end) / release, 0, 1) ** 1.6
+    freq = f0 * scoop * vib * sag
+    # parlaklık: nefes girerken açılır, sonra kısık/boğuk kalır
+    cutoff = 140 + 520 * np.clip(tt / 0.35, 0, 1) * np.exp(-np.clip(tt - 0.35, 0, None) / 1.2) + 160
+    x = np.zeros(n)
+    for voice, detune, gain in [(0, 1.0, 1.0), (1, 1.006, 0.7), (2, 0.5, 0.35)]:   # iki borozan + alt oktav
+        phase = 2 * np.pi * np.cumsum(freq * detune) / SR + rng.random() * 6
+        for k in range(1, 28):
+            fk = freq * detune * k
+            w = (1.0 / k) / (1 + (fk / cutoff) ** 4)      # testere dişi + kısık alçak geçiren
+            x += gain * w * np.sin(k * phase)
+    x *= amp
+    x = np.tanh(x * 1.4)                                    # hafif "blat" doygunluğu
+    breath = bandpass(rng.standard_normal(n), 200, 900) * amp * 0.03
+    x = x + breath
+    # mağara yankısı
+    out = x.copy()
+    for delay, g in [(0.29, 0.38), (0.61, 0.22), (1.05, 0.12)]:
+        d = int(delay * SR)
+        out[d:] += lowpass(x[:-d], 600) * g
+    return normalize(fade(out, 0.01, 0.4), -1.5)
 
 
 if __name__ == "__main__":
-    write_ogg("heart_pulse", heart_pulse())
+    write_ogg("heart_horn", heart_horn())
     write_ogg("torch_flicker", torch_flicker())
     for i in range(1, 4):
         write_ogg(f"stone_grind{i}", grind(seed=10 + i))
         write_ogg(f"petrify{i}", petrify(seed=20 + i))
-    write_ogg("heartbeat", heartbeat())
     print("sesler üretildi:", sorted(os.listdir(OUT)))

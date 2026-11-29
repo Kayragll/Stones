@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * Taş Kalbi'nin işleyişi:
- *  - Düzenli derin nabız sesi (uzağa duyulur, yaklaştıkça yükselir).
+ *  - Düzenli boğuk borozan sesi (uzağa duyulur, yaklaştıkça yükselir).
  *  - Tam üstündeki yüzeyi zamanla genişleyen bir alanda taşlaştırır.
  *  - Odasında birkaç taş canlıyı muhafız olarak tutar.
  *  - Biyomun kendi kendine yayılması yalnızca bir kalbin yakınında olur.
@@ -111,9 +111,9 @@ public class StoneHeartBlockEntity extends BlockEntity {
         long t = level.getGameTime() + (pos.asLong() & 63);
         RandomSource rng = level.random;
 
-        if (t % 50 == 0) {
-            // Derin nabız: ~64 blok uzaktan duyulur, yaklaştıkça yükselir.
-            level.playSound(null, pos, StonePlague.HEART_PULSE.get(), SoundSource.HOSTILE, 4.0F, 0.95F + rng.nextFloat() * 0.1F);
+        if (t % 120 == 0) {
+            // Boğuk borozan: ~64 blok uzaktan duyulur, yaklaştıkça yükselir.
+            level.playSound(null, pos, StonePlague.HEART_HORN.get(), SoundSource.HOSTILE, 4.0F, 0.96F + rng.nextFloat() * 0.08F);
             level.sendParticles(ParticleTypes.ASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 24, 1.2, 1.2, 1.2, 0.02);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()),
                     pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.4, 0.4, 0.4, 0.05);

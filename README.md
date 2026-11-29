@@ -40,7 +40,7 @@ Hepsi bakılınca donar, sadece kazmayla kırılır. Taşlaşmış Topraklar'da 
 
 ## Taş Kalbi (yeraltı monoliti)
 - Yeraltında (y -40 ile 0 arası) nadiren bir mağara odası oluşur; ortasında taş bir monolit ve monolitin açık katında nabız gibi atan **Taş Kalbi**.
-- **Ses:** Derin bir nabız atar; ~64 bloktan duyulur ve yaklaştıkça yükselir — sesi takip ederek bulursun. 28 blok içinde kalp atışı ve ekran kararması da başlar.
+- **Ses:** ~6 saniyede bir boğuk, derin bir borozan sesi çıkarır; ~64 bloktan duyulur ve yaklaştıkça yükselir — sesi takip ederek bulursun. 28 blok içinde ekran kenarları kararır.
 - **Yüzeydeki iz:** Kalbin üstündeki yüzey zamanla genişleyen bir alanda Taşlaşmış Topraklar'a döner (6'dan 40 blok yarıçapa).
 - **Salgının kaynağı:** Biyom yalnızca bir Taş Kalbi'nin 96 blok yakınında kendiliğinden yayılır (`spreadRequiresHeart`).
 - **Muhafızlar:** Odada her zaman birkaç taş yaratık bulunur.
@@ -62,10 +62,9 @@ Hepsi bakılınca donar, sadece kazmayla kırılır. Taşlaşmış Topraklar'da 
 
 ## Atmosfer
 - **Taş sürtünme sesi:** Bakılmadığında hareket eden taş canlıdan gelir (konumlu, ~16 blok).
-- **Kalp atışı:** Taş canlı yaklaştıkça hızlanır ve yükselir (sadece sen duyarsın).
 - **Çatlama sesi:** Bir canlı taşa dönüşürken.
-- **Ekran kenarı kararması** yaklaştıkça artar, kalp atışıyla nabız gibi atar; çok yakındayken **hafif kamera titremesi**.
-- Hepsi `config/stoneplague-client.toml` dosyasından kapatılabilir (`heartbeat`, `screenDarkening`, `cameraShake`, `presenceRange`). Ses seviyesi: Ayarlar → Müzik ve Sesler → Düşman Yaratıklar.
+- **Ekran kenarı kararması:** Taş canlı veya Taş Kalbi yaklaştıkça ekran kenarları kararır.
+- Kararma `config/stoneplague-client.toml` dosyasından kapatılabilir (`screenDarkening`, `presenceRange`). Ses seviyesi: Ayarlar → Müzik ve Sesler → Düşman Yaratıklar.
 - Sesler `tools/gen_sounds.py` ile sıfırdan üretildi (telifsiz).
 
 ## Komutlar (op)

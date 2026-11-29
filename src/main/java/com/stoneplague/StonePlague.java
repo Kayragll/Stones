@@ -69,12 +69,9 @@ public class StonePlague {
     /** Bakılmadığında hareket eden taş canlının sürtünme sesi. */
     public static final DeferredHolder<SoundEvent, SoundEvent> STONE_GRIND =
             SOUNDS.register("stone_grind", () -> SoundEvent.createVariableRangeEvent(id("stone_grind")));
-    /** Taş canlı yaklaşınca sadece oyuncunun duyduğu kalp atışı. */
-    public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT =
-            SOUNDS.register("heartbeat", () -> SoundEvent.createVariableRangeEvent(id("heartbeat")));
-    /** Taş Kalbi'nin derin nabzı. */
-    public static final DeferredHolder<SoundEvent, SoundEvent> HEART_PULSE =
-            SOUNDS.register("heart_pulse", () -> SoundEvent.createVariableRangeEvent(id("heart_pulse")));
+    /** Taş Kalbi'nin boğuk borozan sesi. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HEART_HORN =
+            SOUNDS.register("heart_horn", () -> SoundEvent.createVariableRangeEvent(id("heart_horn")));
     /** Karartan bir ışığı söndürmeden önce titreme sesi. */
     public static final DeferredHolder<SoundEvent, SoundEvent> TORCH_FLICKER =
             SOUNDS.register("torch_flicker", () -> SoundEvent.createVariableRangeEvent(id("torch_flicker")));

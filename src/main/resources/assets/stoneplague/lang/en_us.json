@@ -8,7 +8,6 @@
   "commands.stoneplague.petrify": "Petrified %s entities",
   "commands.stoneplague.cure": "Cured %s entities",
   "subtitles.stoneplague.stone_grind": "Stone grinds",
-  "subtitles.stoneplague.heartbeat": "Heart pounds",
   "subtitles.stoneplague.petrify": "Something turns to stone",
   "biome.stoneplague.petrified_wastes": "Petrified Wastes",
   "commands.stoneplague.biome": "Petrified %s columns",
@@ -16,10 +15,10 @@
   "item.stoneplague.gloom_statue_spawn_egg": "Gloom Spawn Egg",
   "subtitles.stoneplague.torch_flicker": "Flame flickers",
   "block.stoneplague.stone_heart": "Stone Heart",
-  "subtitles.stoneplague.heart_pulse": "Stone Heart pulses",
   "message.stoneplague.heart_shattered": "The Stone Heart shatters! The plague weakens.",
   "commands.stoneplague.heart": "Stone Heart monolith created at %s %s %s",
   "commands.stoneplague.heart.failed": "Not enough solid rock here (needs a large rock mass without water)",
   "entity.stoneplague.petrified_golem": "Petrified Golem",
-  "item.stoneplague.petrified_golem_spawn_egg": "Petrified Golem Spawn Egg"
+  "item.stoneplague.petrified_golem_spawn_egg": "Petrified Golem Spawn Egg",
+  "subtitles.stoneplague.heart_horn": "Stone Heart bellows"
 }
